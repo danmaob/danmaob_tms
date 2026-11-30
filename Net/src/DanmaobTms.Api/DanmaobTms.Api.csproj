@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <ItemGroup>
+        <ProjectReference Include="..\DanmaobTms.Application\DanmaobTms.Application.csproj" />
+        <ProjectReference Include="..\DanmaobTms.Infrastructure\DanmaobTms.Infrastructure.csproj" />
+    </ItemGroup>
+</Project>

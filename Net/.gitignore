@@ -1,0 +1,13 @@
+# IDE
+.idea/
+*.suo
+
+# Certificados, llaves y secretos: nunca al repositorio
+*.key
+*.cer
+*.pfx
+*.p12
+*.pem
+*.pubxml.user
+.env
+*.env

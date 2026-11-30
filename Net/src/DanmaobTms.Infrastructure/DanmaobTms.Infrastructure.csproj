@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <ProjectReference Include="..\DanmaobTms.Domain\DanmaobTms.Domain.csproj" />
+        <ProjectReference Include="..\DanmaobTms.Application\DanmaobTms.Application.csproj" />
+    </ItemGroup>
+</Project>

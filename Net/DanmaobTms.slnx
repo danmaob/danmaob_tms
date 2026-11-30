@@ -1,0 +1,11 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/DanmaobTms.Domain/DanmaobTms.Domain.csproj" />
+        <Project Path="src/DanmaobTms.Application/DanmaobTms.Application.csproj" />
+        <Project Path="src/DanmaobTms.Infrastructure/DanmaobTms.Infrastructure.csproj" />
+        <Project Path="src/DanmaobTms.Api/DanmaobTms.Api.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/DanmaobTms.Tests/DanmaobTms.Tests.csproj" />
+    </Folder>
+</Solution>

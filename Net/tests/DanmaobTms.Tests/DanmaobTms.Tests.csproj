@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\DanmaobTms.Domain\DanmaobTms.Domain.csproj" />
+        <ProjectReference Include="..\..\src\DanmaobTms.Application\DanmaobTms.Application.csproj" />
+        <ProjectReference Include="..\..\src\DanmaobTms.Infrastructure\DanmaobTms.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\src\DanmaobTms.Api\DanmaobTms.Api.csproj" />
+    </ItemGroup>
+</Project>
