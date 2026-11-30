@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Carpetas del workspace que no se versionan
+/Demo/
+/Docs/
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Node y React
+node_modules/
+dist/
+coverage/
