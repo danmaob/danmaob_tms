@@ -31,17 +31,17 @@ public static class ProblemDetailsCustomization
     {
         if (statusCode == StatusCodes.Status404NotFound)
         {
-            return ("not_found", "Errors.NotFound");
+            return ("not_found", ErrorMessageKeys.NotFound);
         }
 
         if (statusCode == StatusCodes.Status405MethodNotAllowed)
         {
-            return ("method_not_allowed", "Errors.MethodNotAllowed");
+            return ("method_not_allowed", ErrorMessageKeys.MethodNotAllowed);
         }
 
         if (statusCode >= StatusCodes.Status500InternalServerError)
         {
-            return ("internal_error", "Errors.Internal");
+            return ("internal_error", ErrorMessageKeys.Internal);
         }
 
         return null;
