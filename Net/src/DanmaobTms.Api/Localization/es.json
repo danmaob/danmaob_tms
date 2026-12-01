@@ -1,5 +1,8 @@
 {
   "Errors.Internal": "Error interno del servidor",
   "Errors.MethodNotAllowed": "Método no permitido",
-  "Errors.NotFound": "Recurso no encontrado"
+  "Errors.NotFound": "Recurso no encontrado",
+  "Files.Empty": "El archivo está vacío",
+  "Files.TooLarge": "El archivo excede el tamaño máximo permitido",
+  "Files.TypeNotAllowed": "El tipo de archivo no está permitido"
 }
