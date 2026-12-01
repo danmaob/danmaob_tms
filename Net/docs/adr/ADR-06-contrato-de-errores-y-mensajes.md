@@ -1,0 +1,85 @@
+# ADR-06: Contrato de errores, mensajes y versionado de la API
+
+**Estado:** Aceptado · **Fecha:** 30 nov 2026 · **Elemento:** TS-01-3
+**Precedente:** ADR-08 de DANMAOB_ERP, que se adopta con los ajustes que se indican.
+
+## Contexto
+
+La web y, en R2, la app móvil deben interpretar los errores de la API de la misma forma (4.4). Ningún texto de interfaz va incrustado en el código, incluidos los mensajes para los códigos de DANMAOB_CFDI (9.1; 3.3). Ningún error debe exponer detalles internos (16).
+
+El criterio de TS-01-3 pide tres cosas:
+
+- un endpoint de salud bajo la versión 1;
+- errores con formato uniforme;
+- que la API no arranque si falta una variable requerida, y que diga cuál falta sin mostrar valores.
+
+DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones (sección 3).
+
+## Decisión
+
+1. **Contrato de error.**
+   - Toda respuesta de error usa `ProblemDetails` (RFC 9457, `application/problem+json`) con `status`, `code`, `title` y `traceId`. Los errores de validación agregan `errors`, con los mensajes de cada campo.
+   - `code` es el contrato público, estable y en inglés. `title` es el mensaje para la persona, ya traducido.
+
+   | Situación | HTTP | `code` | Log |
+   | --- | --- | --- | --- |
+   | Datos inválidos o regla de negocio | 422 | `validation_failed` | Informativo |
+   | Sin sesión o token inválido (ADR-03) | 401 | `unauthorized` | Advertencia |
+   | Sin empresa activa resuelta (ADR-02) | 401 | `tenant_not_resolved` | Advertencia |
+   | Sin permiso para la acción | 403 | `forbidden` | Advertencia |
+   | Escritura en datos de otra empresa | 403 | `cross_tenant_write` | Advertencia (evento de seguridad) |
+   | Ruta inexistente | 404 | `not_found` | — |
+   | Método no permitido | 405 | `method_not_allowed` | — |
+   | Error no controlado | 500 | `internal_error` | Error, con la excepción completa |
+
+2. **Seguridad de los errores.**
+   - El 500 nunca incluye el mensaje, el tipo ni la traza de la excepción, en ningún ambiente. Los mensajes internos del lector de JSON se suprimen.
+   - El texto de `cross_tenant_write` no revela que el registro existe en otra empresa.
+   - Los logs van en inglés y nunca contienen cuerpos de solicitud, contraseñas, tokens ni datos fiscales.
+3. **Quién traduce.**
+   - La API traduce sus mensajes (errores y validaciones) al idioma de cada solicitud.
+   - Cada cliente traduce su propia interfaz.
+   - Domain y Application nunca escriben textos: sus excepciones llevan claves de mensaje, y la traducción ocurre solo en la frontera de la API.
+   - Los mensajes para los códigos de DANMAOB_CFDI son entradas del diccionario con el prefijo `Cfdi.*` (TS-09-3 y TS-09-7).
+4. **Diccionarios** (los construye TS-01-11).
+   - Hay un archivo JSON plano por idioma (`es.json`), con claves con prefijo por área: `Errors.*`, `Validation.*`, `Cfdi.*`, y cada módulo agrega el suyo.
+   - Los archivos se publican junto a la API, en `Localization/` (configurable con `Localization:Path`), y **no se embeben en el ensamblado**.
+   - Al editar un archivo, la API lo vuelve a cargar sola. Si el archivo editado no es válido, conserva la versión anterior y registra el error.
+   - La API no arranca si falta el diccionario del idioma por defecto.
+   - Respaldo: idioma de la solicitud, después el idioma por defecto, después la clave misma, con una advertencia en el log. Nunca se lanza una excepción por una clave faltante.
+   - Configuración: `Localization:DefaultCulture` (`es`) y `Localization:SupportedCultures` (solo `es` en el release 1).
+5. **Implementación.**
+   - `JsonStringLocalizer` implementa `IStringLocalizer`, vive en Infrastructure y se registra con `Replace` (TS-01-11).
+   - Mientras tanto, TS-01-3 registra como `IStringLocalizer` el localizador estándar de ASP.NET Core, que devuelve la clave misma como texto. Es la misma regla de respaldo del punto 4, y TS-01-11 solo reemplaza ese registro.
+   - Los atributos de validación declaran una clave del diccionario como `ErrorMessage`.
+   - Los mensajes de conversión y de valores faltantes de ASP.NET Core se reemplazan por `Validation.InvalidValue` y `Validation.Required`. Se desactiva la obligatoriedad implícita de las propiedades no anulables: cada campo obligatorio declara su `Required`.
+   - `Accept-Language` solo cambia el idioma de los mensajes. La cultura de números y fechas de la API es invariante.
+6. **Versionado y salud.**
+   - Todas las rutas usan la constante `DanmaobTms.Api.Routing.ApiRoutes.V1` (`api/v1`).
+   - La salud está en `/api/v1/health`, con los health checks que ya trae ASP.NET Core. Responde sin autenticación y sin datos internos.
+7. **Configuración al arrancar.**
+   - Cada grupo de configuración es una clase de opciones validada al inicio (`IValidateOptions<T>` y `ValidateOnStart`).
+   - Si falta una variable requerida, la API no arranca, y su mensaje nombra la variable con la sintaxis de variable de entorno (por ejemplo, `ConnectionStrings__DanmaobTms`), nunca su valor.
+   - La primera variable requerida es `ConnectionStrings__DanmaobTms`, aunque la base se use hasta TS-02-2.
+
+## Alternativas consideradas
+
+- **Solo códigos en la API, con traducción en cada cliente.** Se descarta: duplica los diccionarios entre la web y la app, y se aparta de la convención del ERP.
+- **`.resx` o JSON embebidos.** Se descartan: cambiar un texto exigiría recompilar y volver a publicar.
+- **Mensajes en la base, editables desde la plataforma.** Se pospone: es la evolución natural para el SaaS y solo cambia el origen detrás de `IStringLocalizer`.
+- **Salud fuera de la versión (`/health`, como en el ERP).** Se descarta: el criterio de TS-01-3 la pide bajo la versión 1.
+- **FluentValidation.** Se descarta, para no sumar dependencias.
+
+## Consecuencias
+
+- Hay un solo formato de error para todos los clientes, y los textos se pueden editar en producción sin publicar.
+- Toda clave nueva debe existir en `es.json`; una prueba falla si falta (TS-01-11).
+- Para correr la API en local hay que pasar la cadena de conexión en el comando.
+- Con varias instancias de la API en la nube, los diccionarios deben vivir en un lugar compartido. Se resuelve en SP-07-1.
+- Se agrega al backlog TS-01-11 "Diccionarios de mensajes del backend" (3 SP), justo después de TS-01-3.
+
+## Historial
+
+| Fecha | Cambio |
+| --- | --- |
+| 30 nov 2026 | Propuesta inicial y aprobación de Luis (TS-01-3), a partir del ADR-08 de DANMAOB_ERP, con el localizador JSON en el elemento nuevo TS-01-11 y los códigos `unauthorized` y `forbidden` |
