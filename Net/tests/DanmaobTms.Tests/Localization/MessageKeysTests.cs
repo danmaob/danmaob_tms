@@ -17,7 +17,7 @@ public sealed class MessageKeysTests
         Dictionary<string, string> messages = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file)) ?? new Dictionary<string, string>();
         Assembly[] assemblies = new Assembly[] { Assembly.Load("DanmaobTms.Domain"), Assembly.Load("DanmaobTms.Application"), Assembly.Load("DanmaobTms.Infrastructure"), Assembly.Load("DanmaobTms.Api") };
 
-        List<string> keys = assemblies.SelectMany(assembly => assembly.GetTypes()).Where(type => type.Name.EndsWith("MessageKeys", StringComparison.Ordinal)).SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static)).Where(field => field.IsLiteral && field.FieldType == typeof(string)).Select(field => (string)field.GetRawConstantValue()!).ToList();
+        List<string> keys = assemblies.SelectMany(assembly => assembly.GetTypes()).Where(type => type.Name.EndsWith("MessageKeys", StringComparison.Ordinal)).SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static)).Where(field => field.IsLiteral && field.FieldType == typeof(string)).Select(field => field.GetRawConstantValue()).OfType<string>().ToList();
         List<string> missing = keys.Where(key => !messages.ContainsKey(key)).ToList();
 
         Assert.NotEmpty(keys);
