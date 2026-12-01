@@ -107,7 +107,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository on 30 November 2026 (TS-01-1, TS-01-3 and TS-01-11).
+Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11 and TS-01-4).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -139,7 +139,13 @@ Verified in the repository on 30 November 2026 (TS-01-1, TS-01-3 and TS-01-11).
   - user-facing texts come from `IStringLocalizer` message keys, never literals;
   - every message key is a `public const string` in a static class whose name ends with `MessageKeys` (for example `DanmaobTms.Api.Errors.ErrorMessageKeys`), and its Spanish text lives in `src/DanmaobTms.Api/Localization/es.json`; `tests/DanmaobTms.Tests/Localization/MessageKeysTests.cs` fails when a key is missing from `es.json`;
   - `IStringLocalizer` is `DanmaobTms.Infrastructure.Localization.JsonStringLocalizer`, backed by `JsonMessageDictionary`: the dictionaries are published next to the API, reloaded when edited, and a missing key returns the key itself;
-  - required configuration is validated at startup with `IValidateOptions<T>` and `ValidateOnStart()`; the message names the environment variable, never its value.
+  - required configuration is validated at startup with `IValidateOptions<T>` and `ValidateOnStart()`; the message names the environment variable, never its value;
+  - middleware order in `src/DanmaobTms.Api/Program.cs`: `UseRequestLocalization()` first, then `UseCors()`, then `UseExceptionHandler()` and `UseStatusCodePages()`.
+- **CORS** (TS-01-4):
+  - the allowed origins come from the `Cors:AllowedOrigins` configuration (environment variables `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`, ...), bound to `DanmaobTms.Api.Configuration.CrossOriginOptions` and validated at startup by `CrossOriginOptionsValidator`: each one must be an exact origin such as `https://app.example.com` (no path, no trailing slash, never `*`);
+  - `DanmaobTms.Api.Configuration.CrossOriginPolicy.Apply` builds the default policy of `Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions`: those origins, any header, any method and credentials (the web sends the refresh token cookie, ADR-03);
+  - with no configured origins, no cross-origin request is allowed;
+  - do not confuse `CrossOriginOptions` (ours, the configuration) with `CorsOptions` (ASP.NET Core, the policies).
 - **Entities** (ADR-02; they apply once `DanmaobTms.Domain.Common` exists):
   - every entity derives from `DanmaobTms.Domain.Common.Entity`, which owns `Guid Id { get; }`;
   - every company (tenant) entity derives from `DanmaobTms.Domain.Common.TenantOwnedEntity` and therefore implements `ITenantOwned` with `Guid TenantId { get; }`;

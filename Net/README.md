@@ -41,6 +41,16 @@ La configuración sensible se pasa por variables de entorno en el comando; no se
 | `ConnectionStrings__DanmaobTms` | Sí | Cadena de conexión a SQL Server (base `DanmaobTms`) |
 | `Localization__Path` | No | Carpeta de los diccionarios de mensajes; por omisión, `Localization` junto a la API |
 | `Localization__DefaultCulture` | No | Idioma por omisión de los mensajes; por omisión, `es` |
+| `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`, … | No | Orígenes de la web que pueden llamar a la API desde otro origen (CORS); por omisión, ninguno |
+
+### CORS
+
+La web y la API pueden vivir en orígenes distintos, por ejemplo `https://app.<dominio>` y `https://api.<dominio>`. Cada ambiente declara los orígenes de su web, uno por variable:
+
+- Cada origen se escribe exacto: esquema, dominio y puerto solo si no es el estándar, sin ruta ni diagonal final (`https://app.<dominio>`, no `https://app.<dominio>/`).
+- No se acepta `*`: la web envía la cookie del refresh token (ADR-03), así que la API autoriza credenciales solo a los orígenes declarados.
+- Si un origen no tiene ese formato, la API no arranca y el mensaje nombra la variable.
+- Sin orígenes declarados, la API no autoriza solicitudes de otros orígenes. En desarrollo local no hace falta declararlos: la web llama a la API por el proxy de Vite, en el mismo origen.
 
 ## Ejecutar en local
 
