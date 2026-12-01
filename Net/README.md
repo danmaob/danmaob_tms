@@ -44,6 +44,7 @@ La configuración sensible se pasa por variables de entorno en el comando; no se
 | `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`, … | No | Orígenes de la web que pueden llamar a la API desde otro origen (CORS); por omisión, ninguno |
 | `FileStorage__RootPath` | Sí | Carpeta absoluta donde la API guarda los archivos (XML, PDF y fotos), fuera del repositorio y de la carpeta publicada de la API |
 | `FileStorage__MaxFileSizeBytes` | No | Tamaño máximo de cada archivo, en bytes; por omisión, `10485760` (10 MB) |
+| `Email__OutboxPath` | Sí | Carpeta absoluta donde la implementación local deja los correos de sistema para revisarlos, fuera del repositorio |
 
 ### CORS
 
@@ -63,12 +64,20 @@ Los XML, PDF y fotos que suben los usuarios se guardan detrás de la abstracció
 - La carpeta debe estar fuera del repositorio y de la carpeta publicada de la API, y debe entrar en los respaldos del ambiente.
 - Si `FileStorage__RootPath` falta o no es una ruta absoluta, la API no arranca y el mensaje nombra la variable.
 
+### Correo
+
+Los correos de sistema (por ejemplo, el restablecimiento de contraseña) se envían detrás de la abstracción `IEmailSender`. La implementación actual es local (`LocalEmailSender`): no envía nada a internet, sino que deja cada correo como un archivo de texto en `Email__OutboxPath`, con su destinatario, su asunto y su cuerpo, para revisarlo. Cuando se elija un proveedor real, será otra implementación de la misma abstracción.
+
+- Cada correo es un archivo `.txt` con nombre único; el más reciente es el de fecha de modificación más nueva.
+- El destinatario debe ser una sola dirección y el asunto una sola línea: así nadie puede agregar destinatarios ocultos a través de un dato capturado.
+- Si `Email__OutboxPath` falta o no es una ruta absoluta, la API no arranca y el mensaje nombra la variable.
+
 ## Ejecutar en local
 
-El puerto 5000 lo ocupa AirPlay Receiver, así que la API se publica en otro puerto. La cadena de conexión va entre comillas simples porque zsh interpreta los `;`. Los archivos se guardan en `/Users/luisortiz/Desarrollo/DANMAOB/archivos-tms`, fuera del repositorio; la API crea la carpeta de cada empresa al guardar su primer archivo:
+El puerto 5000 lo ocupa AirPlay Receiver, así que la API se publica en otro puerto. La cadena de conexión va entre comillas simples porque zsh interpreta los `;`. Los archivos se guardan en `/Users/luisortiz/Desarrollo/DANMAOB/archivos-tms` y los correos en `/Users/luisortiz/Desarrollo/DANMAOB/correos-tms`, ambos fuera del repositorio; la API crea las carpetas cuando las necesita:
 
 ```
-ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True' FileStorage__RootPath='/Users/luisortiz/Desarrollo/DANMAOB/archivos-tms' ASPNETCORE_URLS='http://localhost:5080' dotnet run --project src/DanmaobTms.Api
+ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True' FileStorage__RootPath='/Users/luisortiz/Desarrollo/DANMAOB/archivos-tms' Email__OutboxPath='/Users/luisortiz/Desarrollo/DANMAOB/correos-tms' ASPNETCORE_URLS='http://localhost:5080' dotnet run --project src/DanmaobTms.Api
 ```
 
 La salud responde en `http://localhost:5080/api/v1/health`. Los errores siguen el contrato del ADR-06 (`application/problem+json` con `code`).

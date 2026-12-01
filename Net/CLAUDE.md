@@ -107,7 +107,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4 and TS-01-5).
+Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4, TS-01-5 and TS-01-6).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -132,7 +132,7 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS
 - **Namespaces** follow the project name plus the folder path. Example: `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs` is in `DanmaobTms.Tests.Architecture`.
 - **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4, `NetArchTest.Rules` 1.3.2 and `Microsoft.AspNetCore.Mvc.Testing` 10.0.12. One test class per file.
 - **Tests that need temporary files** create a folder under `AppContext.BaseDirectory` (for example `localization-tests/<guid>`) and delete it when they finish. Never use the system temporary folder.
-- **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string and a file storage folder under `AppContext.BaseDirectory`) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
+- **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string, a file storage folder and an email outbox folder under `AppContext.BaseDirectory`) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
 - **API conventions** (ADR-06):
   - every route starts with `DanmaobTms.Api.Routing.ApiRoutes.V1` (`api/v1`); health is `/api/v1/health`;
   - every error response is `ProblemDetails` with a `code` extension, customized in `DanmaobTms.Api.Errors.ProblemDetailsCustomization`;
@@ -153,6 +153,11 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS
   - the storage generates the file id (`Guid`); a caller never passes a path or a file name;
   - another company's file id returns `null` from `OpenReadAsync`, so the response never reveals that the file exists; `Guid.Empty` as tenant throws `ArgumentException`;
   - the implementation is `DanmaobTms.Infrastructure.Files.LocalFileStorage`, registered as a singleton in `Program.cs`, configured by `LocalFileStorageOptions` (section `FileStorage`: `RootPath`, required and absolute; `MaxFileSizeBytes`, 10485760 by default) and validated at startup by `LocalFileStorageOptionsValidator`; it writes `<RootPath>/<tenantId:N>/<fileId:N>`.
+- **Email** (TS-01-6):
+  - the abstraction lives in `DanmaobTms.Application.Email`: `IEmailSender` with `SendAsync(EmailMessage message, CancellationToken cancellationToken)`;
+  - `EmailMessage` has a public constructor `(string to, string subject, string body)` that throws `ArgumentException` for a recipient that is not a single plain address, a blank subject or one with a line break, and a blank body; its properties `To`, `Subject` and `Body` are read-only. The body is plain text;
+  - the implementation is `DanmaobTms.Infrastructure.Email.LocalEmailSender`, registered as a singleton in `Program.cs`, configured by `LocalEmailOptions` (section `Email`: `OutboxPath`, required and absolute) and validated at startup by `LocalEmailOptionsValidator`. It never sends anything to the network: it writes each message as `<OutboxPath>/<guid:N>.txt`, UTF-8 without BOM, with the lines `To:` and `Subject:`, an empty line and the body;
+  - a real provider will be another implementation of `IEmailSender`; the code that sends email never knows which one is registered.
 - **Entities** (ADR-02; they apply once `DanmaobTms.Domain.Common` exists):
   - every entity derives from `DanmaobTms.Domain.Common.Entity`, which owns `Guid Id { get; }`;
   - every company (tenant) entity derives from `DanmaobTms.Domain.Common.TenantOwnedEntity` and therefore implements `ITenantOwned` with `Guid TenantId { get; }`;
