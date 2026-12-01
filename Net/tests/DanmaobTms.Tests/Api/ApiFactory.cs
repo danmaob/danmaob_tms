@@ -11,6 +11,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureAppConfiguration((context, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DanmaobTms"] = "Server=localhost;Database=DanmaobTms;", ["FileStorage:RootPath"] = Path.Combine(AppContext.BaseDirectory, "api-file-storage") }));
+        builder.ConfigureAppConfiguration((context, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DanmaobTms"] = "Server=localhost;Database=DanmaobTms;", ["FileStorage:RootPath"] = Path.Combine(AppContext.BaseDirectory, "api-file-storage"), ["Email:OutboxPath"] = Path.Combine(AppContext.BaseDirectory, "api-email-outbox") }));
     }
 }
