@@ -49,11 +49,12 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
    - Respaldo: idioma de la solicitud, después el idioma por defecto, después la clave misma, con una advertencia en el log. Nunca se lanza una excepción por una clave faltante.
    - Configuración: `Localization:DefaultCulture` (`es`) y `Localization:SupportedCultures` (solo `es` en el release 1).
 5. **Implementación.**
-   - `JsonStringLocalizer` implementa `IStringLocalizer`, vive en Infrastructure y se registra con `Replace` (TS-01-11).
+   - `JsonStringLocalizer` implementa `IStringLocalizer`, vive en Infrastructure y sustituye el registro del localizador estándar (TS-01-11). Lee los diccionarios de `JsonMessageDictionary`, que los vuelve a cargar al editarse.
    - Mientras tanto, TS-01-3 registra como `IStringLocalizer` el localizador estándar de ASP.NET Core, que devuelve la clave misma como texto. Es la misma regla de respaldo del punto 4, y TS-01-11 solo reemplaza ese registro.
    - Los atributos de validación declaran una clave del diccionario como `ErrorMessage`.
    - Los mensajes de conversión y de valores faltantes de ASP.NET Core se reemplazan por `Validation.InvalidValue` y `Validation.Required`. Se desactiva la obligatoriedad implícita de las propiedades no anulables: cada campo obligatorio declara su `Required`.
-   - `Accept-Language` solo cambia el idioma de los mensajes. La cultura de números y fechas de la API es invariante.
+   - `Accept-Language` solo cambia el idioma de los mensajes. La cultura de números y fechas de la API es invariante. `UseRequestLocalization` va antes de cualquier otro middleware, con la cultura invariante y los idiomas de `Localization:SupportedCultures` (`DanmaobTms.Api.Localization.RequestCultures`).
+   - Toda clave de mensaje es una constante en una clase `*MessageKeys` (por ejemplo, `ErrorMessageKeys`); así la prueba de claves completas encuentra todas las que usa el código.
 6. **Versionado y salud.**
    - Todas las rutas usan la constante `DanmaobTms.Api.Routing.ApiRoutes.V1` (`api/v1`).
    - La salud está en `/api/v1/health`, con los health checks que ya trae ASP.NET Core. Responde sin autenticación y sin datos internos.
@@ -83,3 +84,4 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
 | Fecha | Cambio |
 | --- | --- |
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (TS-01-3), a partir del ADR-08 de DANMAOB_ERP, con el localizador JSON en el elemento nuevo TS-01-11 y los códigos `unauthorized` y `forbidden` |
+| 30 nov 2026 | TS-01-11: el localizador JSON sustituye el registro estándar en lugar de usar `Replace`; se documentan `UseRequestLocalization` y las clases `*MessageKeys` |

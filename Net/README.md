@@ -39,6 +39,8 @@ La configuración sensible se pasa por variables de entorno en el comando; no se
 | Variable | Requerida | Uso |
 | --- | --- | --- |
 | `ConnectionStrings__DanmaobTms` | Sí | Cadena de conexión a SQL Server (base `DanmaobTms`) |
+| `Localization__Path` | No | Carpeta de los diccionarios de mensajes; por omisión, `Localization` junto a la API |
+| `Localization__DefaultCulture` | No | Idioma por omisión de los mensajes; por omisión, `es` |
 
 ## Ejecutar en local
 
@@ -52,6 +54,15 @@ La salud responde en `http://localhost:5080/api/v1/health`. Los errores siguen e
 
 Ambientes: desarrollo local (`Development`), pruebas (`Staging`) y producción (`Production`).
 
+## Mensajes de la API
+
+La API traduce sus mensajes con un diccionario JSON por idioma (ADR-06). El original está en `src/DanmaobTms.Api/Localization/es.json` y se publica junto a la API, en `Localization/es.json`.
+
+- Para corregir un texto en un ambiente, edita `Localization/es.json` junto a la API publicada: la API lo vuelve a cargar sin reiniciarse. Si el archivo editado no es un JSON válido, conserva la versión anterior y lo registra en el log. Lleva el mismo cambio al original del repositorio.
+- La API no arranca si falta el diccionario del idioma por omisión, y el mensaje nombra el archivo.
+- Si falta una clave, la API responde con la clave misma y lo registra como advertencia.
+- Toda clave nueva se declara en una clase `*MessageKeys` y se agrega a `es.json`; una prueba falla si falta.
+
 ## Decisiones de arquitectura
 
 | ADR | Tema |
@@ -62,6 +73,10 @@ Ambientes: desarrollo local (`Development`), pruebas (`Staging`) y producción (
 | [ADR-04](docs/adr/ADR-04-identidad-de-plataforma.md) | Identidad mínima de plataforma (Super Admin) |
 | [ADR-05](docs/adr/ADR-05-medicion-de-timbres.md) | Medición de timbres consumidos |
 | [ADR-06](docs/adr/ADR-06-contrato-de-errores-y-mensajes.md) | Contrato de errores, mensajes y versionado de la API |
+| [ADR-07](docs/adr/ADR-07-modelo-de-tarifas.md) | Modelo genérico de tarifas |
+| [ADR-08](docs/adr/ADR-08-modelo-de-orden-y-viaje.md) | Modelo genérico de orden y viaje |
+| [ADR-09](docs/adr/ADR-09-pago-y-liquidacion-del-operador.md) | Modelo genérico de pago y liquidación del operador |
+| [ADR-10](docs/adr/ADR-10-limite-liquidacion-facturacion-cobranza.md) | Límite entre liquidación, facturación y cobranza |
 
 ## Componente fiscal
 

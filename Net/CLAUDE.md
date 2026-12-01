@@ -107,7 +107,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository on 30 November 2026 (TS-01-1 and TS-01-3).
+Verified in the repository on 30 November 2026 (TS-01-1, TS-01-3 and TS-01-11).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -121,6 +121,8 @@ Verified in the repository on 30 November 2026 (TS-01-1 and TS-01-3).
   | `DanmaobTms.Api` | `src/DanmaobTms.Api/` (`Microsoft.NET.Sdk.Web`) | Application, Infrastructure |
   | `DanmaobTms.Tests` | `tests/DanmaobTms.Tests/` | the four projects above |
 
+- **Packages of `DanmaobTms.Infrastructure`:** `Microsoft.Extensions.Localization.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` and `Microsoft.Extensions.Options`, all 10.0.12.
+
 - **Layer rules** (enforced by `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs`): Domain depends on no other layer; Application does not depend on Infrastructure or Api; Infrastructure does not depend on Api; Domain and Application do not depend on `Microsoft.EntityFrameworkCore`, `Microsoft.AspNetCore` or `DanmaobCfdi`; nothing uses MediatR. No CQRS.
 - **Build settings** (`src/Directory.Build.props`, imported by `tests/Directory.Build.props`): `Nullable enable` and every nullable warning is a build error; `ImplicitUsings disable`, so every `using` directive is written explicitly.
 - **Code style** (`src/.editorconfig` and `tests/.editorconfig`; these are build errors):
@@ -129,11 +131,14 @@ Verified in the repository on 30 November 2026 (TS-01-1 and TS-01-3).
 - **Files:** UTF-8 without BOM, LF line endings, 4-space indentation, a final newline.
 - **Namespaces** follow the project name plus the folder path. Example: `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs` is in `DanmaobTms.Tests.Architecture`.
 - **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4, `NetArchTest.Rules` 1.3.2 and `Microsoft.AspNetCore.Mvc.Testing` 10.0.12. One test class per file.
+- **Tests that need temporary files** create a folder under `AppContext.BaseDirectory` (for example `localization-tests/<guid>`) and delete it when they finish. Never use the system temporary folder.
 - **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
 - **API conventions** (ADR-06):
   - every route starts with `DanmaobTms.Api.Routing.ApiRoutes.V1` (`api/v1`); health is `/api/v1/health`;
   - every error response is `ProblemDetails` with a `code` extension, customized in `DanmaobTms.Api.Errors.ProblemDetailsCustomization`;
   - user-facing texts come from `IStringLocalizer` message keys, never literals;
+  - every message key is a `public const string` in a static class whose name ends with `MessageKeys` (for example `DanmaobTms.Api.Errors.ErrorMessageKeys`), and its Spanish text lives in `src/DanmaobTms.Api/Localization/es.json`; `tests/DanmaobTms.Tests/Localization/MessageKeysTests.cs` fails when a key is missing from `es.json`;
+  - `IStringLocalizer` is `DanmaobTms.Infrastructure.Localization.JsonStringLocalizer`, backed by `JsonMessageDictionary`: the dictionaries are published next to the API, reloaded when edited, and a missing key returns the key itself;
   - required configuration is validated at startup with `IValidateOptions<T>` and `ValidateOnStart()`; the message names the environment variable, never its value.
 - **Entities** (ADR-02; they apply once `DanmaobTms.Domain.Common` exists):
   - every entity derives from `DanmaobTms.Domain.Common.Entity`, which owns `Guid Id { get; }`;
@@ -166,3 +171,7 @@ The ADRs live in `docs/adr/`. Read one only when a prompt tells you to.
 | `ADR-04-identidad-de-plataforma.md` | Platform identity (Super Admin) |
 | `ADR-05-medicion-de-timbres.md` | Stamp consumption metering |
 | `ADR-06-contrato-de-errores-y-mensajes.md` | Error contract, messages and API versioning |
+| `ADR-07-modelo-de-tarifas.md` | Generic rate (tariff) model |
+| `ADR-08-modelo-de-orden-y-viaje.md` | Generic service order and trip model |
+| `ADR-09-pago-y-liquidacion-del-operador.md` | Generic driver pay and settlement model |
+| `ADR-10-limite-liquidacion-facturacion-cobranza.md` | Boundary between settlement, invoicing and collections |
