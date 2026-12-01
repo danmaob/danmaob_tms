@@ -2,6 +2,8 @@ using DanmaobTms.Api.Configuration;
 using DanmaobTms.Api.Errors;
 using DanmaobTms.Api.Localization;
 using DanmaobTms.Api.Routing;
+using DanmaobTms.Application.Files;
+using DanmaobTms.Infrastructure.Files;
 using DanmaobTms.Infrastructure.Localization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
@@ -21,6 +23,9 @@ builder.Services.AddOptions<CrossOriginOptions>().BindConfiguration(CrossOriginO
 builder.Services.AddSingleton<IValidateOptions<CrossOriginOptions>, CrossOriginOptionsValidator>();
 builder.Services.AddCors();
 builder.Services.AddOptions<CorsOptions>().Configure<IOptions<CrossOriginOptions>>((options, crossOrigin) => CrossOriginPolicy.Apply(options, crossOrigin.Value));
+builder.Services.AddOptions<LocalFileStorageOptions>().BindConfiguration(LocalFileStorageOptions.SectionName).ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<LocalFileStorageOptions>, LocalFileStorageOptionsValidator>();
+builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 builder.Services.AddSingleton<JsonMessageDictionary>();
 builder.Services.AddSingleton<IStringLocalizer, JsonStringLocalizer>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsCustomization.Apply);
