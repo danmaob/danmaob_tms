@@ -107,7 +107,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11 and TS-01-4).
+Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4 and TS-01-5).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -127,12 +127,12 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11 and
 - **Build settings** (`src/Directory.Build.props`, imported by `tests/Directory.Build.props`): `Nullable enable` and every nullable warning is a build error; `ImplicitUsings disable`, so every `using` directive is written explicitly.
 - **Code style** (`src/.editorconfig` and `tests/.editorconfig`; these are build errors):
   - file-scoped namespaces (`namespace X;`), never a namespace with braces (IDE0161);
-  - an explicit access modifier on every type and member: `public`, `internal`, `protected` or `private` (IDE0040).
+  - an explicit access modifier on every type and member: `public`, `internal`, `protected` or `private` (IDE0040), interface members included (write `public` before each interface method).
 - **Files:** UTF-8 without BOM, LF line endings, 4-space indentation, a final newline.
 - **Namespaces** follow the project name plus the folder path. Example: `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs` is in `DanmaobTms.Tests.Architecture`.
 - **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4, `NetArchTest.Rules` 1.3.2 and `Microsoft.AspNetCore.Mvc.Testing` 10.0.12. One test class per file.
 - **Tests that need temporary files** create a folder under `AppContext.BaseDirectory` (for example `localization-tests/<guid>`) and delete it when they finish. Never use the system temporary folder.
-- **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
+- **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string and a file storage folder under `AppContext.BaseDirectory`) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
 - **API conventions** (ADR-06):
   - every route starts with `DanmaobTms.Api.Routing.ApiRoutes.V1` (`api/v1`); health is `/api/v1/health`;
   - every error response is `ProblemDetails` with a `code` extension, customized in `DanmaobTms.Api.Errors.ProblemDetailsCustomization`;
@@ -146,11 +146,19 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11 and
   - `DanmaobTms.Api.Configuration.CrossOriginPolicy.Apply` builds the default policy of `Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions`: those origins, any header, any method and credentials (the web sends the refresh token cookie, ADR-03);
   - with no configured origins, no cross-origin request is allowed;
   - do not confuse `CrossOriginOptions` (ours, the configuration) with `CorsOptions` (ASP.NET Core, the policies).
+- **File storage** (TS-01-5):
+  - the abstraction lives in `DanmaobTms.Application.Files`: `IFileStorage` with `SaveAsync(Guid tenantId, Stream content, IReadOnlyCollection<FileType> allowedTypes, CancellationToken cancellationToken)` and `OpenReadAsync(Guid tenantId, Guid fileId, CancellationToken cancellationToken)`;
+  - `FileType` is `Pdf`, `Xml`, `Jpeg` or `Png`, detected from the content by `FileTypeDetector`, never from the file name or the declared content type;
+  - `SaveAsync` never throws for a bad file: it returns a `FileSaveResult` whose `ErrorMessageKey` is one of `FileMessageKeys` (`Files.Empty`, `Files.TooLarge`, `Files.TypeNotAllowed`), and it writes nothing unless the size and the type are valid;
+  - the storage generates the file id (`Guid`); a caller never passes a path or a file name;
+  - another company's file id returns `null` from `OpenReadAsync`, so the response never reveals that the file exists; `Guid.Empty` as tenant throws `ArgumentException`;
+  - the implementation is `DanmaobTms.Infrastructure.Files.LocalFileStorage`, registered as a singleton in `Program.cs`, configured by `LocalFileStorageOptions` (section `FileStorage`: `RootPath`, required and absolute; `MaxFileSizeBytes`, 10485760 by default) and validated at startup by `LocalFileStorageOptionsValidator`; it writes `<RootPath>/<tenantId:N>/<fileId:N>`.
 - **Entities** (ADR-02; they apply once `DanmaobTms.Domain.Common` exists):
   - every entity derives from `DanmaobTms.Domain.Common.Entity`, which owns `Guid Id { get; }`;
   - every company (tenant) entity derives from `DanmaobTms.Domain.Common.TenantOwnedEntity` and therefore implements `ITenantOwned` with `Guid TenantId { get; }`;
   - a public constructor that validates its arguments with `ArgumentException`, plus a protected parameterless constructor for EF Core;
   - no public setters and no static `Create()` methods.
+- **Paths:** when you create or edit a file, pass the tool the absolute path exactly as the prompt writes it, starting with `/Users/luisortiz/Desarrollo/DANMAOB/DANMAOB_TMS/Net/` (the leading `/` included). A path without the leading `/` creates a wrong folder `Net/Users/...`; if that happens, stop and report it in Spanish, and do not delete or move anything.
 - **Never edit** `.csproj`, `.slnx`, `Directory.Build.props`, `.editorconfig`, `.gitignore` or `global.json`, and never add, remove or update a NuGet package, unless a prompt explicitly lists that file.
 - **`DanmaobCfdi/`** (when it exists) is a copy of another product's component. Never read or modify it.
 

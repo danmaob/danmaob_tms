@@ -42,6 +42,8 @@ La configuración sensible se pasa por variables de entorno en el comando; no se
 | `Localization__Path` | No | Carpeta de los diccionarios de mensajes; por omisión, `Localization` junto a la API |
 | `Localization__DefaultCulture` | No | Idioma por omisión de los mensajes; por omisión, `es` |
 | `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`, … | No | Orígenes de la web que pueden llamar a la API desde otro origen (CORS); por omisión, ninguno |
+| `FileStorage__RootPath` | Sí | Carpeta absoluta donde la API guarda los archivos (XML, PDF y fotos), fuera del repositorio y de la carpeta publicada de la API |
+| `FileStorage__MaxFileSizeBytes` | No | Tamaño máximo de cada archivo, en bytes; por omisión, `10485760` (10 MB) |
 
 ### CORS
 
@@ -52,12 +54,21 @@ La web y la API pueden vivir en orígenes distintos, por ejemplo `https://app.<d
 - Si un origen no tiene ese formato, la API no arranca y el mensaje nombra la variable.
 - Sin orígenes declarados, la API no autoriza solicitudes de otros orígenes. En desarrollo local no hace falta declararlos: la web llama a la API por el proxy de Vite, en el mismo origen.
 
+### Archivos
+
+Los XML, PDF y fotos que suben los usuarios se guardan detrás de la abstracción `IFileStorage`. La implementación actual es local, en disco (`LocalFileStorage`); otra implementación, por ejemplo en la nube, la sustituiría sin tocar el resto del código.
+
+- Cada empresa tiene su propia carpeta dentro de `FileStorage__RootPath` y cada archivo un identificador que genera la API. Una empresa no puede abrir el archivo de otra: la API responde como si no existiera.
+- Antes de guardar, la API revisa el tamaño y el tipo real del contenido (PDF, XML, JPEG o PNG), no el nombre ni el tipo que declara el navegador. Si no cumple, no guarda nada y responde con un mensaje de `Files.*`.
+- La carpeta debe estar fuera del repositorio y de la carpeta publicada de la API, y debe entrar en los respaldos del ambiente.
+- Si `FileStorage__RootPath` falta o no es una ruta absoluta, la API no arranca y el mensaje nombra la variable.
+
 ## Ejecutar en local
 
-El puerto 5000 lo ocupa AirPlay Receiver, así que la API se publica en otro puerto. La cadena de conexión va entre comillas simples porque zsh interpreta los `;`:
+El puerto 5000 lo ocupa AirPlay Receiver, así que la API se publica en otro puerto. La cadena de conexión va entre comillas simples porque zsh interpreta los `;`. Los archivos se guardan en `/Users/luisortiz/Desarrollo/DANMAOB/archivos-tms`, fuera del repositorio; la API crea la carpeta de cada empresa al guardar su primer archivo:
 
 ```
-ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True' ASPNETCORE_URLS='http://localhost:5080' dotnet run --project src/DanmaobTms.Api
+ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True' FileStorage__RootPath='/Users/luisortiz/Desarrollo/DANMAOB/archivos-tms' ASPNETCORE_URLS='http://localhost:5080' dotnet run --project src/DanmaobTms.Api
 ```
 
 La salud responde en `http://localhost:5080/api/v1/health`. Los errores siguen el contrato del ADR-06 (`application/problem+json` con `code`).
