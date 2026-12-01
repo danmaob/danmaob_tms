@@ -107,7 +107,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository on 30 November 2026 (TS-01-1).
+Verified in the repository on 30 November 2026 (TS-01-1 and TS-01-3).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -128,7 +128,13 @@ Verified in the repository on 30 November 2026 (TS-01-1).
   - an explicit access modifier on every type and member: `public`, `internal`, `protected` or `private` (IDE0040).
 - **Files:** UTF-8 without BOM, LF line endings, 4-space indentation, a final newline.
 - **Namespaces** follow the project name plus the folder path. Example: `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs` is in `DanmaobTms.Tests.Architecture`.
-- **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4 and `NetArchTest.Rules` 1.3.2. One test class per file.
+- **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4, `NetArchTest.Rules` 1.3.2 and `Microsoft.AspNetCore.Mvc.Testing` 10.0.12. One test class per file.
+- **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
+- **API conventions** (ADR-06):
+  - every route starts with `DanmaobTms.Api.Routing.ApiRoutes.V1` (`api/v1`); health is `/api/v1/health`;
+  - every error response is `ProblemDetails` with a `code` extension, customized in `DanmaobTms.Api.Errors.ProblemDetailsCustomization`;
+  - user-facing texts come from `IStringLocalizer` message keys, never literals;
+  - required configuration is validated at startup with `IValidateOptions<T>` and `ValidateOnStart()`; the message names the environment variable, never its value.
 - **Entities** (ADR-02; they apply once `DanmaobTms.Domain.Common` exists):
   - every entity derives from `DanmaobTms.Domain.Common.Entity`, which owns `Guid Id { get; }`;
   - every company (tenant) entity derives from `DanmaobTms.Domain.Common.TenantOwnedEntity` and therefore implements `ITenantOwned` with `Guid TenantId { get; }`;
@@ -159,3 +165,4 @@ The ADRs live in `docs/adr/`. Read one only when a prompt tells you to.
 | `ADR-03-autenticacion-y-tokens.md` | Authentication, sessions and tokens |
 | `ADR-04-identidad-de-plataforma.md` | Platform identity (Super Admin) |
 | `ADR-05-medicion-de-timbres.md` | Stamp consumption metering |
+| `ADR-06-contrato-de-errores-y-mensajes.md` | Error contract, messages and API versioning |

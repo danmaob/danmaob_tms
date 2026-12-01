@@ -34,7 +34,21 @@ dotnet test DanmaobTms.slnx --nologo
 
 ## Configuración
 
-La configuración sensible se pasa por variables de entorno en el comando; no se usan user-secrets. La API valida al arrancar la configuración requerida y se detiene si falta algo. Las variables se documentan aquí conforme se agregan.
+La configuración sensible se pasa por variables de entorno en el comando; no se usan user-secrets. La API valida al arrancar la configuración requerida y se detiene si falta algo, nombrando la variable sin mostrar su valor.
+
+| Variable | Requerida | Uso |
+| --- | --- | --- |
+| `ConnectionStrings__DanmaobTms` | Sí | Cadena de conexión a SQL Server (base `DanmaobTms`) |
+
+## Ejecutar en local
+
+El puerto 5000 lo ocupa AirPlay Receiver, así que la API se publica en otro puerto. La cadena de conexión va entre comillas simples porque zsh interpreta los `;`:
+
+```
+ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True' ASPNETCORE_URLS='http://localhost:5080' dotnet run --project src/DanmaobTms.Api
+```
+
+La salud responde en `http://localhost:5080/api/v1/health`. Los errores siguen el contrato del ADR-06 (`application/problem+json` con `code`).
 
 Ambientes: desarrollo local (`Development`), pruebas (`Staging`) y producción (`Production`).
 
@@ -47,6 +61,7 @@ Ambientes: desarrollo local (`Development`), pruebas (`Staging`) y producción (
 | [ADR-03](docs/adr/ADR-03-autenticacion-y-tokens.md) | Autenticación, sesiones y tokens |
 | [ADR-04](docs/adr/ADR-04-identidad-de-plataforma.md) | Identidad mínima de plataforma (Super Admin) |
 | [ADR-05](docs/adr/ADR-05-medicion-de-timbres.md) | Medición de timbres consumidos |
+| [ADR-06](docs/adr/ADR-06-contrato-de-errores-y-mensajes.md) | Contrato de errores, mensajes y versionado de la API |
 
 ## Componente fiscal
 
