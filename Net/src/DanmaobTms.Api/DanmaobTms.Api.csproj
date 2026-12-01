@@ -3,4 +3,9 @@
         <ProjectReference Include="..\DanmaobTms.Application\DanmaobTms.Application.csproj" />
         <ProjectReference Include="..\DanmaobTms.Infrastructure\DanmaobTms.Infrastructure.csproj" />
     </ItemGroup>
+    <ItemGroup>
+        <Content Remove="Localization\*.json" />
+        <None Remove="Localization\*.json" />
+        <Content Include="Localization\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
 </Project>
