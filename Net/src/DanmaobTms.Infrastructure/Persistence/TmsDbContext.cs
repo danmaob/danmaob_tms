@@ -15,7 +15,7 @@ public class TmsDbContext : DbContext
 
     private readonly ICurrentTenant _currentTenant;
 
-    public TmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant)
+    public TmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant) : base(options)
     {
         _currentTenant = currentTenant;
     }
