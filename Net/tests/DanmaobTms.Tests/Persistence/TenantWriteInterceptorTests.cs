@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using DanmaobTms.Domain.Common;
@@ -53,14 +52,9 @@ public sealed class TenantWriteInterceptorTests
     {
         DbContextOptions<TmsDbContext> options = CreateOptions();
         using WriteTmsDbContext context = CreateContext(options, new FixedCurrentTenant(TenantA));
+        context.Set<WrittenRecord>().Update(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-            () =>
-            {
-                context.Set<WrittenRecord>().Update(new WrittenRecord(TenantB));
-                context.SaveChanges();
-            }
-        );
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
     }
 
@@ -69,14 +63,9 @@ public sealed class TenantWriteInterceptorTests
     {
         DbContextOptions<TmsDbContext> options = CreateOptions();
         using WriteTmsDbContext context = CreateContext(options, new FixedCurrentTenant(TenantA));
+        context.Set<WrittenRecord>().Remove(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-            () =>
-            {
-                context.Set<WrittenRecord>().Remove(new WrittenRecord(TenantB));
-                context.SaveChanges();
-            }
-        );
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
     }
 
@@ -85,14 +74,9 @@ public sealed class TenantWriteInterceptorTests
     {
         DbContextOptions<TmsDbContext> options = CreateOptions();
         using WriteTmsDbContext context = CreateContext(options, new FixedCurrentTenant(TenantA));
+        context.Set<WrittenRecord>().Add(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () =>
-            {
-                context.Set<WrittenRecord>().Add(new WrittenRecord(TenantB));
-                return context.SaveChangesAsync();
-            }
-        );
+        InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync());
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
     }
 
@@ -112,15 +96,9 @@ public sealed class TenantWriteInterceptorTests
     {
         DbContextOptions<TmsDbContext> options = CreateOptions();
         using WriteTmsDbContext context = CreateContext(options, new UnresolvedCurrentTenant());
+        context.Set<WrittenRecord>().Add(new WrittenRecord(TenantA));
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-            () =>
-            {
-                context.Set<WrittenRecord>().Add(new WrittenRecord(TenantA));
-                context.SaveChanges();
-                return;
-            }
-        );
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
         Assert.Equal("No active tenant has been resolved for this request.", exception.Message);
     }
 

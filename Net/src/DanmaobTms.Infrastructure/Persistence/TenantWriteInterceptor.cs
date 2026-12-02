@@ -12,7 +12,7 @@ namespace DanmaobTms.Infrastructure.Persistence;
 
 public sealed class TenantWriteInterceptor : SaveChangesInterceptor
 {
-    public static string ForeignTenantMessage { get; } = "A company entity can only be saved by its own company.";
+    public const string ForeignTenantMessage = "A company entity can only be saved by its own company.";
 
     private readonly ICurrentTenant _currentTenant;
 
