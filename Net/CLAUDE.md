@@ -104,6 +104,8 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 - A prompt has these sections: the restriction block, "Hard rules", "Files you may create or modify", "Task", "Tests you must write" (when the step writes tests), "Repository facts", "Verification" and "Completion report". Do only what "Task" and "Tests you must write" say, in their order.
 - "Task" is a contract: for each file, its absolute path, its namespace, the type declaration, a table with every member (name, type, modifiers, default value), the exact signatures and the behavior step by step. The names, types, modifiers, signatures and literal values in the contract are mandatory. Inside the contract you write the code: local variables, expressions and control flow are your decision, as long as the behavior is exactly the one described.
 - "Tests you must write" gives every test: its class and file, its exact name, the exact input, the action and the exact expected result. Write exactly those tests, with those names; never add or remove a case.
+- Every method and every test of the contract comes with a table of its local variables: declare each one with exactly that name and type, also the variables of `foreach` loops and `using` declarations. Every .NET API the contract names is used with that exact name; never replace it with a similar one.
+- The Verification section starts with two `grep` self-checks over your files that must print nothing: one finds `var`, the other finds the forbidden `!`. If either prints a line, fix that line and run the Verification again before you report.
 - When a prompt modifies an existing file, it quotes the current lines and their numbers and describes the change. Apply only that change.
 - The list in "Files you may create or modify" is closed. No other file may be created, modified or deleted.
 - If the contract seems incomplete or contradictory, STOP and report in Spanish what is missing. Never invent a type, a member or a behavior to fill the gap.
@@ -111,7 +113,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4, TS-01-5, TS-01-6 and TS-02-1).
+Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4, TS-01-5, TS-01-6, TS-02-1 and TS-02-2).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -125,7 +127,7 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS
   | `DanmaobTms.Api` | `src/DanmaobTms.Api/` (`Microsoft.NET.Sdk.Web`) | Application, Infrastructure |
   | `DanmaobTms.Tests` | `tests/DanmaobTms.Tests/` | the four projects above |
 
-- **Packages of `DanmaobTms.Infrastructure`:** `Microsoft.Extensions.Localization.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` and `Microsoft.Extensions.Options`, all 10.0.12.
+- **Packages of `DanmaobTms.Infrastructure`:** `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design` (only for the design-time tools), `Microsoft.Extensions.Localization.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` and `Microsoft.Extensions.Options`, all 10.0.12, plus `System.Security.Cryptography.Pkcs` 10.0.13, pinned because the version that EF Core brings has known vulnerabilities.
 
 - **Layer rules** (enforced by `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs`): Domain depends on no other layer; Application does not depend on Infrastructure or Api; Infrastructure does not depend on Api; Domain and Application do not depend on `Microsoft.EntityFrameworkCore`, `Microsoft.AspNetCore` or `DanmaobCfdi`; nothing uses MediatR. No CQRS.
 - **Build settings** (`src/Directory.Build.props`, imported by `tests/Directory.Build.props`): `Nullable enable` and every nullable warning is a build error; `ImplicitUsings disable`, so every `using` directive is written explicitly.
@@ -136,7 +138,7 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS
 - **Forbidden in every file** (the verification rejects them, with their line number): `var` (declare every local variable with its explicit type, also in `foreach` and `using`); the null-forgiving operator `!` (handle a nullable value with `is null`, `is not null` or `??`; in a test, keep it in a nullable variable and check it with `Assert.NotNull`); `#pragma`; `DateTime.Now`, `DateTime.UtcNow`, `DateTimeOffset.Now` and `DateTimeOffset.UtcNow`; `global::`; MediatR.
 - **Members:** every member goes inside its type; outside the type there are only the `using` directives and the namespace declaration.
 - **Namespaces** follow the project name plus the folder path. Example: `tests/DanmaobTms.Tests/Architecture/LayerDependencyTests.cs` is in `DanmaobTms.Tests.Architecture`.
-- **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4, `NetArchTest.Rules` 1.3.2 and `Microsoft.AspNetCore.Mvc.Testing` 10.0.12. One test class per file.
+- **Tests:** xUnit 2.9.3 with `[Fact]`, `Microsoft.NET.Test.Sdk` 17.14.1, `xunit.runner.visualstudio` 3.1.4, `NetArchTest.Rules` 1.3.2, `Microsoft.AspNetCore.Mvc.Testing` 10.0.12 and `Microsoft.EntityFrameworkCore.InMemory` 10.0.12. One test class per file.
 - **Tests that need temporary files** create a folder under `AppContext.BaseDirectory` (for example `localization-tests/<guid>`) and delete it when they finish. Never use the system temporary folder.
 - **API integration tests** use `DanmaobTms.Tests.Api.ApiFactory` (a `WebApplicationFactory<Program>` that supplies a test connection string, a file storage folder and an email outbox folder under `AppContext.BaseDirectory`) as an xUnit class fixture: `IClassFixture<ApiFactory>`. They never reach a real database.
 - **API conventions** (ADR-06):
@@ -171,6 +173,13 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS
   - every concrete entity has a public constructor that validates its arguments with `ArgumentException`, plus a protected parameterless constructor for EF Core;
   - no public setters (also no public `init`) and no static `Create` methods;
   - `tests/DanmaobTms.Tests/Architecture/EntityConventionTests.cs` enforces the last three rules for every type of `DanmaobTms.Domain` that derives from `Entity`.
+- **Persistence and tenancy** (ADR-02, TS-02-2):
+  - `DanmaobTms.Application.Tenancy.ICurrentTenant` gives the active company of the request (`Guid TenantId`) and throws `InvalidOperationException` when there is none: never a default value. Until TS-02-5 resolves it, the registered implementation is `DanmaobTms.Infrastructure.Tenancy.UnresolvedCurrentTenant`, which always throws;
+  - `DanmaobTms.Infrastructure.Persistence.TmsDbContext` (not sealed) applies the entity configurations of the Infrastructure assembly and, as the last step of `OnModelCreating`, its private `ApplyTenantFilters`: every root entity type that implements `ITenantOwned` gets the named query filter `TmsDbContext.TenantFilterName` (`TenantFilter`), `TenantId` equal to `CurrentTenantId`. Any change to `OnModelCreating` keeps that call last;
+  - `tests/DanmaobTms.Tests/Persistence/TenantQueryFilterTests.cs` checks that every company entity has the filter and that a query without an active company throws; its sample context derives from `TmsDbContext` with the EF Core in-memory provider. Tests never use SQL Server;
+  - tables go in the `dbo` schema; the migrations live in `src/DanmaobTms.Infrastructure/Persistence/Migrations/` (generated code: never edit them), with their history in `dbo.__EFMigrationsHistory`. The `sat` schema belongs to DANMAOB_CFDI and has its own history; never map or touch it;
+  - `TmsDbContextFactory` is only for the design-time tools (`dotnet ef`), which Luis runs; it reads the connection string from the environment variable `ConnectionStrings__DanmaobTms`;
+  - the API registers `ICurrentTenant` and `TmsDbContext` as scoped services; the context uses SQL Server with the connection string of `DatabaseOptions`.
 - **Paths:** when you create or edit a file, pass the tool the absolute path exactly as the prompt writes it, starting with `/Users/luisortiz/Desarrollo/DANMAOB/DANMAOB_TMS/Net/` (the leading `/` included). A path without the leading `/` creates a wrong folder `Net/Users/...`; if that happens, stop and report it in Spanish, and do not delete or move anything.
 - **Never edit** `.csproj`, `.slnx`, `Directory.Build.props`, `.editorconfig`, `.gitignore` or `global.json`, and never add, remove or update a NuGet package, unless a prompt explicitly lists that file.
 - **`DanmaobCfdi/`** (when it exists) is a copy of another product's component. Never read or modify it.

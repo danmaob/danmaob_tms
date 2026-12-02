@@ -18,7 +18,8 @@ Clean Architecture: Domain no depende de nada; Application solo de Domain; Infra
 ## Requisitos
 
 - SDK de .NET 10.0.400 (fijado en `global.json`).
-- SQL Server 2022 en Docker, cuando existan la base y las migraciones.
+- SQL Server 2022 en Docker, con la base `DanmaobTms`.
+- La herramienta `dotnet ef` 10.0.12 (`dotnet tool install --global dotnet-ef --version 10.0.12`), solo para generar y aplicar migraciones.
 
 ## Compilar y probar
 
@@ -83,6 +84,20 @@ ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id
 La salud responde en `http://localhost:5080/api/v1/health`. Los errores siguen el contrato del ADR-06 (`application/problem+json` con `code`).
 
 Ambientes: desarrollo local (`Development`), pruebas (`Staging`) y producción (`Production`).
+
+## Base de datos
+
+El backend usa EF Core con SQL Server. Las tablas del producto van en el esquema `dbo` y sus migraciones en `src/DanmaobTms.Infrastructure/Persistence/Migrations/`, con su historial en `dbo.__EFMigrationsHistory`. El esquema `sat` pertenece a DANMAOB_CFDI, tiene su propio historial y se aplica con su procedimiento; las migraciones del TMS no lo tocan.
+
+Toda entidad de empresa (`ITenantOwned`) recibe el filtro `TenantFilter` (ADR-02): una consulta solo ve los datos de la empresa activa, y sin empresa activa la consulta falla con un error explícito.
+
+Para aplicar las migraciones pendientes a la base local, con Docker encendido y desde esta carpeta (la cadena va entre comillas simples y solo en este comando):
+
+```
+ConnectionStrings__DanmaobTms='Server=localhost,1433;Database=DanmaobTms;User Id=<usuario>;Password=<contraseña>;TrustServerCertificate=True' dotnet ef database update --project src/DanmaobTms.Infrastructure --startup-project src/DanmaobTms.Infrastructure
+```
+
+Las migraciones nuevas las genera un paso de cada paquete, nunca a mano.
 
 ## Mensajes de la API
 
