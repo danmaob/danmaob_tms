@@ -25,9 +25,9 @@ El ADR-01 define qué tipos son de una empresa y cuáles no.
 1. **Una base compartida por despliegue**, con una columna `TenantId` en cada tabla de empresa. La instancia privada es una base con una Cuenta Cliente y sus empresas. Las tablas del producto van en el esquema `dbo`.
 2. **Primera barrera: filtros globales de EF Core.**
    - Toda entidad que implementa `ITenantOwned` recibe su filtro por reflexión, en un único método que se invoca **al final** de `OnModelCreating`.
-   - Dos pruebas obligatorias, que llegan con TS-02-2:
-     - una confirma que cada entidad `ITenantOwned` tiene su filtro;
-     - otra confirma el aislamiento entre dos empresas.
+   - Dos pruebas obligatorias:
+     - una confirma que cada entidad `ITenantOwned` tiene su filtro (llegó con TS-02-2);
+     - otra confirma el aislamiento entre dos empresas (llegó con TS-02-3).
 3. **Escritura protegida.** Un `SaveChangesInterceptor` rechaza guardar una entidad de empresa cuyo `TenantId` no sea el de la empresa activa. La lógica vive en un solo método privado compartido por las versiones síncrona y asíncrona (14.4).
 4. **Empresa activa.**
    - Una abstracción `ICurrentTenant` (en Application) la entrega por solicitud. El mecanismo para resolverla lo decide el ADR-03.
@@ -68,3 +68,4 @@ El ADR-01 define qué tipos son de una empresa y cuáles no.
 | Fecha | Cambio |
 | --- | --- |
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (SP-02-2), con Row-Level Security pospuesta hasta que una base tenga más de una Cuenta Cliente, tablas en `dbo` y `Guid.NewGuid()` en el constructor |
+| 2 dic 2026 | Punto 2: la prueba de aislamiento entre dos empresas llegó con TS-02-3, no con TS-02-2 |
