@@ -114,7 +114,7 @@ Every prompt repeats these rules and may adjust rules 2 and 4. They apply even i
 
 ## Verified conventions
 
-Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4, TS-01-5, TS-01-6, TS-02-1, TS-02-2 and TS-02-3).
+Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS-01-4, TS-01-5, TS-01-6, TS-02-1, TS-02-2, TS-02-3 and TS-02-6).
 
 - **Stack:** .NET 10 (`net10.0`), C# `LangVersion latest`, ASP.NET Core 10, EF Core 10, SQL Server. Do not use APIs or patterns from older versions.
 - **Solution:** `DanmaobTms.slnx`, with the SDK pinned in `global.json` (10.0.400).
@@ -174,9 +174,11 @@ Verified in the repository from 30 November 2026 (TS-01-1, TS-01-3, TS-01-11, TS
   - every concrete entity has a public constructor that validates its arguments with `ArgumentException`, plus a protected parameterless constructor for EF Core;
   - no public setters (also no public `init`) and no static `Create` methods;
   - `tests/DanmaobTms.Tests/Architecture/EntityConventionTests.cs` enforces the last three rules for every type of `DanmaobTms.Domain` that derives from `Entity`.
-- **Persistence and tenancy** (ADR-02, TS-02-2):
+- **Persistence and tenancy** (ADR-02, TS-02-2, TS-02-3 and TS-02-6):
   - `DanmaobTms.Application.Tenancy.ICurrentTenant` gives the active company of the request (`Guid TenantId`) and throws `InvalidOperationException` when there is none: never a default value. Until TS-02-5 resolves it, the registered implementation is `DanmaobTms.Infrastructure.Tenancy.UnresolvedCurrentTenant`, which always throws;
   - `DanmaobTms.Infrastructure.Persistence.TmsDbContext` (not sealed) applies the entity configurations of the Infrastructure assembly and, as the last step of `OnModelCreating`, its private `ApplyTenantFilters`: every root entity type that implements `ITenantOwned` gets the named query filter `TmsDbContext.TenantFilterName` (`TenantFilter`), `TenantId` equal to `CurrentTenantId`. Any change to `OnModelCreating` keeps that call last;
+  - writing is protected by `DanmaobTms.Infrastructure.Persistence.TenantWriteInterceptor`, a `SaveChangesInterceptor` that `TmsDbContext` registers itself in its `OnConfiguring` with its own `ICurrentTenant`, so every context has it (API, design-time tools and tests). Before every `SaveChanges` and `SaveChangesAsync` (one shared private method, rule 14.4) it reads the tracked `ITenantOwned` entries that are added, modified or deleted; if there are none it does not read the active company, so platform data (accounts, companies, users) can be saved without one; otherwise it reads the active company (which throws when there is none) and throws `InvalidOperationException` with `TenantWriteInterceptor.ForeignTenantMessage` if any of them belongs to another company. Nothing is saved, and the message never names the entity or the company;
+  - `tests/DanmaobTms.Tests/Persistence/TenantWriteInterceptorTests.cs` proves that barrier: adding, modifying or deleting another company's entity (also with `SaveChangesAsync`) throws and saves nothing, the own company saves, and data without a company saves with no active company;
   - `tests/DanmaobTms.Tests/Persistence/TenantQueryFilterTests.cs` checks that every company entity has the filter and that a query without an active company throws with the message `No active tenant has been resolved for this request.`; its private sample context derives from `TmsDbContext` and gets the EF Core in-memory provider only from the options passed to its constructor. Tests never use SQL Server;
   - `tests/DanmaobTms.Tests/Persistence/TenantIsolationTests.cs` is the isolation proof between two companies (ADR-02): it saves records of two companies in one in-memory database and checks that each company sees only its own records and that a third company sees none. It must keep passing in every deliverable;
   - a test that needs an active company uses `DanmaobTms.Tests.Tenancy.FixedCurrentTenant` (`tests/DanmaobTms.Tests/Tenancy/FixedCurrentTenant.cs`), an `ICurrentTenant` whose public constructor receives the `tenantId` (it throws `ArgumentException` with parameter name `tenantId` when it is `Guid.Empty`) and returns it from `TenantId`. It is a test double: production code never uses it;
