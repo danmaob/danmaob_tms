@@ -22,6 +22,11 @@ public class TmsDbContext : DbContext
 
     public Guid CurrentTenantId => _currentTenant.TenantId;
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.AddInterceptors(new TenantWriteInterceptor(_currentTenant));
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TmsDbContext).Assembly);
