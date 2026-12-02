@@ -1,7 +1,5 @@
-using DanmaobTms.Application.Tenancy;
 using DanmaobTms.Infrastructure.Persistence;
-using DanmaobTms.Tests.Api;
-using Microsoft.EntityFrameworkCore;
+
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

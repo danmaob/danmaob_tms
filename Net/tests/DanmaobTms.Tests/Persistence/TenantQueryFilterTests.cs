@@ -13,8 +13,6 @@ namespace DanmaobTms.Tests.Persistence;
 
 public sealed class TenantQueryFilterTests
 {
-    public SampleTmsDbContext GetContext() => CreateContext();
-
     private static SampleTmsDbContext CreateContext()
     {
         DbContextOptions<TmsDbContext> options = new DbContextOptionsBuilder<TmsDbContext>()
@@ -24,7 +22,7 @@ public sealed class TenantQueryFilterTests
         return new SampleTmsDbContext(options, new UnresolvedCurrentTenant());
     }
 
-    public sealed class SampleRecord : TenantOwnedEntity
+    private sealed class SampleRecord : TenantOwnedEntity
     {
         public SampleRecord(Guid tenantId) : base(tenantId)
         {
@@ -35,16 +33,11 @@ public sealed class TenantQueryFilterTests
         }
     }
 
-    public sealed class SampleTmsDbContext : TmsDbContext
+    private sealed class SampleTmsDbContext : TmsDbContext
     {
         public SampleTmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant)
             : base(options, currentTenant)
         {
-        }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            optionsBuilder.UseInMemoryDatabase(Guid.NewGuid().ToString());
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -57,14 +50,12 @@ public sealed class TenantQueryFilterTests
 
             base.OnModelCreating(modelBuilder);
         }
-
-        public DbSet<SampleRecord> SampleRecords => Set<SampleRecord>();
     }
 
     [Fact]
     public void Model_EveryTenantOwnedEntity_HasTenantFilter()
     {
-        using SampleTmsDbContext context = GetContext();
+        using SampleTmsDbContext context = CreateContext();
 
         List<IEntityType> tenantEntityTypes = context.Model.GetEntityTypes()
             .Where(entityType => entityType.BaseType is null)
@@ -82,8 +73,10 @@ public sealed class TenantQueryFilterTests
     [Fact]
     public void Query_WithoutActiveTenant_ThrowsInvalidOperationException()
     {
-        using SampleTmsDbContext context = GetContext();
+        using SampleTmsDbContext context = CreateContext();
 
-        Assert.Throws<InvalidOperationException>(() => context.Set<SampleRecord>().ToList());
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => context.Set<SampleRecord>().ToList());
+
+        Assert.Contains("No active tenant has been resolved for this request.", exception.ToString());
     }
 }
