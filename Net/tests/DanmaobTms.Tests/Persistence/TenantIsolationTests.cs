@@ -53,7 +53,7 @@ public sealed class TenantIsolationTests
     private static DbContextOptions<TmsDbContext> CreateOptions()
     {
         return new DbContextOptionsBuilder<TmsDbContext>()
-            .UseInMemoryDatabase(new Guid().ToString())
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
     }
 

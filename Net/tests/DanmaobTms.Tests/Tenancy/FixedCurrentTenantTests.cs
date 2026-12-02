@@ -1,5 +1,4 @@
 using System;
-using DanmaobTms.Tests.Tenancy;
 using Xunit;
 
 namespace DanmaobTms.Tests.Tenancy;
