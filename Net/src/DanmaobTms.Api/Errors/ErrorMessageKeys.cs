@@ -7,4 +7,6 @@ public static class ErrorMessageKeys
     public const string MethodNotAllowed = "Errors.MethodNotAllowed";
 
     public const string Internal = "Errors.Internal";
+
+    public const string TenantNotResolved = "Errors.TenantNotResolved";
 }
