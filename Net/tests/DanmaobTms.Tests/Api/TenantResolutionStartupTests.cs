@@ -1,9 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using DanmaobTms.Application.Tenancy;
@@ -28,7 +24,7 @@ public sealed class TenantResolutionStartupTests : IClassFixture<ApiFactory>
     [Fact]
     public void Services_ResolveClaimsCurrentTenant()
     {
-        IServiceScope scope = _factory.Services.CreateScope();
+        using IServiceScope scope = _factory.Services.CreateScope();
         ICurrentTenant currentTenant = scope.ServiceProvider.GetRequiredService<ICurrentTenant>();
         Assert.IsType<ClaimsCurrentTenant>(currentTenant);
     }
@@ -42,7 +38,7 @@ public sealed class TenantResolutionStartupTests : IClassFixture<ApiFactory>
     [Fact]
     public void SaveChanges_CompanyEntityOutsideRequest_ThrowsTenantNotResolvedException()
     {
-        IServiceScope scope = _factory.Services.CreateScope();
+        using IServiceScope scope = _factory.Services.CreateScope();
         TmsDbContext context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
         Role role = new Role(TenantA, "Trafico", false);
         context.Add(role);
