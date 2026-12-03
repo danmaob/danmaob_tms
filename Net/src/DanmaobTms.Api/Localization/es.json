@@ -2,6 +2,7 @@
   "Errors.Internal": "Error interno del servidor",
   "Errors.MethodNotAllowed": "Método no permitido",
   "Errors.NotFound": "Recurso no encontrado",
+  "Errors.TenantNotResolved": "No se pudo determinar la empresa activa de la solicitud",
   "Files.Empty": "El archivo está vacío",
   "Files.TooLarge": "El archivo excede el tamaño máximo permitido",
   "Files.TypeNotAllowed": "El tipo de archivo no está permitido"
