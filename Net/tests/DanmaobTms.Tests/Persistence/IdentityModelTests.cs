@@ -1,10 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using DanmaobTms.Application.Tenancy;
 using DanmaobTms.Domain.Identity;
 using DanmaobTms.Infrastructure.Persistence;
 using DanmaobTms.Infrastructure.Tenancy;
-using DanmaobTms.Tests.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -14,6 +13,11 @@ namespace DanmaobTms.Tests.Persistence;
 
 public sealed class IdentityModelTests
 {
+    private static string JoinNames(IReadOnlyList<IProperty> properties)
+    {
+        return string.Join(",", properties.Select(property => property.Name));
+    }
+
     private static IEntityType FindEntityType(Type entityClrType)
     {
         DbContextOptions<TmsDbContext> options = new DbContextOptionsBuilder<TmsDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
@@ -28,6 +32,9 @@ public sealed class IdentityModelTests
     [InlineData(typeof(CustomerAccount), "CustomerAccounts")]
     [InlineData(typeof(Tenant), "Tenants")]
     [InlineData(typeof(User), "Users")]
+    [InlineData(typeof(TenantMembership), "TenantMemberships")]
+    [InlineData(typeof(Role), "Roles")]
+    [InlineData(typeof(MembershipRole), "MembershipRoles")]
     public void Model_IdentityEntity_MapsToItsTable(Type entityClrType, string tableName)
     {
         IEntityType entityType = FindEntityType(entityClrType);
@@ -59,6 +66,40 @@ public sealed class IdentityModelTests
     {
         IEntityType entityType = FindEntityType(entityClrType);
         Assert.Contains(entityType.GetKeys(), key => key.IsPrimaryKey() == false && key.Properties.Count == 2 && key.Properties[0].Name == "Id" && key.Properties[1].Name == "CustomerAccountId");
+    }
+
+    [Theory]
+    [InlineData(typeof(TenantMembership))]
+    [InlineData(typeof(Role))]
+    public void Model_TenantScopedPrincipal_HasTenantAlternateKey(Type entityClrType)
+    {
+        IEntityType entityType = FindEntityType(entityClrType);
+        Assert.Contains(entityType.GetKeys(), key => key.IsPrimaryKey() == false && key.Properties.Count == 2 && key.Properties[0].Name == "Id" && key.Properties[1].Name == "TenantId");
+    }
+
+    [Theory]
+    [InlineData(typeof(Tenant), typeof(CustomerAccount), "CustomerAccountId", "Id")]
+    [InlineData(typeof(User), typeof(CustomerAccount), "CustomerAccountId", "Id")]
+    [InlineData(typeof(TenantMembership), typeof(Tenant), "TenantId,CustomerAccountId", "Id,CustomerAccountId")]
+    [InlineData(typeof(TenantMembership), typeof(User), "UserId,CustomerAccountId", "Id,CustomerAccountId")]
+    [InlineData(typeof(Role), typeof(Tenant), "TenantId", "Id")]
+    [InlineData(typeof(MembershipRole), typeof(TenantMembership), "MembershipId,TenantId", "Id,TenantId")]
+    [InlineData(typeof(MembershipRole), typeof(Role), "RoleId,TenantId", "Id,TenantId")]
+    public void Model_Relationship_PointsToItsPrincipal(Type dependentClrType, Type principalClrType, string foreignKeyNames, string principalKeyNames)
+    {
+        IEntityType entityType = FindEntityType(dependentClrType);
+        Assert.Contains(entityType.GetForeignKeys(), foreignKey => foreignKey.PrincipalEntityType.ClrType == principalClrType && JoinNames(foreignKey.Properties) == foreignKeyNames && JoinNames(foreignKey.PrincipalKey.Properties) == principalKeyNames && foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+    }
+
+    [Theory]
+    [InlineData(typeof(TenantMembership), "TenantId,UserId")]
+    [InlineData(typeof(Role), "TenantId,Name")]
+    [InlineData(typeof(MembershipRole), "MembershipId,RoleId")]
+    public void Model_CompositeUniqueIndex_Exists(Type entityClrType, string propertyNames)
+    {
+        IEntityType entityType = FindEntityType(entityClrType);
+        IIndex index = entityType.GetIndexes().Single(candidate => JoinNames(candidate.Properties) == propertyNames);
+        Assert.True(index.IsUnique);
     }
 
 }
