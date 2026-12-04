@@ -3,7 +3,7 @@ using DanmaobTms.Domain.Common;
 
 namespace DanmaobTms.Domain.Identity;
 
-public class MembershipRole : TenantOwnedEntity
+public class MembershipRole : TenantOwnedEntity, IAudited
 {
     public MembershipRole(TenantMembership membership, Role role) : base(membership.TenantId)
     {

@@ -3,7 +3,7 @@ using DanmaobTms.Domain.Common;
 
 namespace DanmaobTms.Domain.Identity;
 
-public class TenantMembership : TenantOwnedEntity
+public class TenantMembership : TenantOwnedEntity, IAudited
 {
     public Guid CustomerAccountId { get; private set; }
     public Guid UserId { get; private set; }

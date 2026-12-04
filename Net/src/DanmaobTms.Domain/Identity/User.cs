@@ -3,7 +3,7 @@ using DanmaobTms.Domain.Common;
 
 namespace DanmaobTms.Domain.Identity;
 
-public class User : Entity
+public class User : Entity, IAudited
 {
     public Guid CustomerAccountId { get; private set; }
 
