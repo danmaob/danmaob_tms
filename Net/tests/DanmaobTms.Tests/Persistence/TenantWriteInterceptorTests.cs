@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using DanmaobTms.Domain.Common;
+using DanmaobTms.Infrastructure.Identity;
 using DanmaobTms.Infrastructure.Persistence;
 using DanmaobTms.Application.Tenancy;
 using DanmaobTms.Infrastructure.Tenancy;
@@ -131,7 +132,7 @@ public sealed class TenantWriteInterceptorTests
     private sealed class WriteTmsDbContext : TmsDbContext
     {
         public WriteTmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant)
-            : base(options, currentTenant)
+            : base(options, currentTenant, new SystemCurrentUser(), TimeProvider.System)
         {
         }
 

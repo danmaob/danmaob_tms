@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DanmaobTms.Domain.Common;
+using DanmaobTms.Infrastructure.Identity;
 using DanmaobTms.Infrastructure.Persistence;
 using DanmaobTms.Application.Tenancy;
 using DanmaobTms.Tests.Tenancy;
@@ -88,7 +89,7 @@ public sealed class TenantIsolationTests
     private sealed class IsolationTmsDbContext : TmsDbContext
     {
         public IsolationTmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant)
-            : base(options, currentTenant)
+            : base(options, currentTenant, new SystemCurrentUser(), TimeProvider.System)
         {
         }
 

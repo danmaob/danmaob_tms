@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using DanmaobTms.Application.Identity;
 using DanmaobTms.Application.Tenancy;
 using DanmaobTms.Domain.Common;
 
@@ -15,9 +16,15 @@ public class TmsDbContext : DbContext
 
     private readonly ICurrentTenant _currentTenant;
 
-    public TmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant) : base(options)
+    private readonly ICurrentUser _currentUser;
+
+    private readonly TimeProvider _timeProvider;
+
+    public TmsDbContext(DbContextOptions<TmsDbContext> options, ICurrentTenant currentTenant, ICurrentUser currentUser, TimeProvider timeProvider) : base(options)
     {
         _currentTenant = currentTenant;
+        _currentUser = currentUser;
+        _timeProvider = timeProvider;
     }
 
     public Guid CurrentTenantId => _currentTenant.TenantId;
@@ -25,6 +32,7 @@ public class TmsDbContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         optionsBuilder.AddInterceptors(new TenantWriteInterceptor(_currentTenant));
+        optionsBuilder.AddInterceptors(new AuditInterceptor(_currentUser, _timeProvider));
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

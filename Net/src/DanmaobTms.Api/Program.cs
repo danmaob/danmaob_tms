@@ -1,10 +1,13 @@
+using System;
 using DanmaobTms.Api.Configuration;
 using DanmaobTms.Api.Errors;
+using DanmaobTms.Api.Identity;
 using DanmaobTms.Api.Localization;
 using DanmaobTms.Api.Routing;
 using DanmaobTms.Api.Tenancy;
 using DanmaobTms.Application.Email;
 using DanmaobTms.Application.Files;
+using DanmaobTms.Application.Identity;
 using DanmaobTms.Application.Tenancy;
 using DanmaobTms.Infrastructure.Email;
 using DanmaobTms.Infrastructure.Files;
@@ -24,6 +27,8 @@ builder.Services.AddOptions<DatabaseOptions>().Configure<IConfiguration>((option
 builder.Services.AddSingleton<IValidateOptions<DatabaseOptions>, DatabaseOptionsValidator>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentTenant, ClaimsCurrentTenant>();
+builder.Services.AddScoped<ICurrentUser, ClaimsCurrentUser>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<TmsDbContext>((provider, options) => options.UseSqlServer(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString));
 builder.Services.AddOptions<MessageLocalizationOptions>().BindConfiguration(MessageLocalizationOptions.SectionName).ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<MessageLocalizationOptions>, MessageLocalizationOptionsValidator>();

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DanmaobTms.Domain.Identity;
+using DanmaobTms.Infrastructure.Identity;
 using DanmaobTms.Infrastructure.Persistence;
 using DanmaobTms.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ public sealed class IdentityModelTests
     private static IEntityType FindEntityType(Type entityClrType)
     {
         DbContextOptions<TmsDbContext> options = new DbContextOptionsBuilder<TmsDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        using TmsDbContext context = new TmsDbContext(options, new UnresolvedCurrentTenant());
+        using TmsDbContext context = new TmsDbContext(options, new UnresolvedCurrentTenant(), new SystemCurrentUser(), TimeProvider.System);
         IModel model = context.GetService<IDesignTimeModel>().Model;
         IEntityType? entityType = model.FindEntityType(entityClrType);
         Assert.NotNull(entityType);

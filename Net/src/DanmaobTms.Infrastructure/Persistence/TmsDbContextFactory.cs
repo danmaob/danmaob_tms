@@ -1,3 +1,4 @@
+using DanmaobTms.Infrastructure.Identity;
 using DanmaobTms.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -21,6 +22,6 @@ public sealed class TmsDbContextFactory : IDesignTimeDbContextFactory<TmsDbConte
         DbContextOptionsBuilder<TmsDbContext> builder = new DbContextOptionsBuilder<TmsDbContext>()
             .UseSqlServer(connectionString);
 
-        return new TmsDbContext(builder.Options, new UnresolvedCurrentTenant());
+        return new TmsDbContext(builder.Options, new UnresolvedCurrentTenant(), new SystemCurrentUser(), TimeProvider.System);
     }
 }
