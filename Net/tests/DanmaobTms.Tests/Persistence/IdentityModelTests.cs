@@ -86,6 +86,8 @@ public sealed class IdentityModelTests
     [InlineData(typeof(Role), typeof(Tenant), "TenantId", "Id")]
     [InlineData(typeof(MembershipRole), typeof(TenantMembership), "MembershipId,TenantId", "Id,TenantId")]
     [InlineData(typeof(MembershipRole), typeof(Role), "RoleId,TenantId", "Id,TenantId")]
+    [InlineData(typeof(RefreshToken), typeof(User), "UserId", "Id")]
+    [InlineData(typeof(RefreshToken), typeof(Tenant), "TenantId", "Id")]
     public void Model_Relationship_PointsToItsPrincipal(Type dependentClrType, Type principalClrType, string foreignKeyNames, string principalKeyNames)
     {
         IEntityType entityType = FindEntityType(dependentClrType);
