@@ -1,6 +1,8 @@
 using System;
 using DanmaobTms.Domain.Common;
 
+namespace DanmaobTms.Domain.Auditing;
+
 public class AuditEntry : Entity
 {
     public Guid? TenantId { get; private set; }

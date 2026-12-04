@@ -1,3 +1,5 @@
+namespace DanmaobTms.Domain.Auditing;
+
 public enum AuditOperation
 {
     Created = 1,
