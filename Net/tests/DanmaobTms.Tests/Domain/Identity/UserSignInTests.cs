@@ -60,10 +60,8 @@ public sealed class UserSignInTests
     {
         User user = CreateUser();
 
-        for (int i = 0; i < 2; i++)
-        {
-            user.RegisterFailedLogin(Now, 5, LockoutDuration);
-        }
+        user.RegisterFailedLogin(Now, 5, LockoutDuration);
+        user.RegisterFailedLogin(Now, 5, LockoutDuration);
 
         Assert.Equal(2, user.FailedLoginCount);
 
@@ -133,10 +131,8 @@ public sealed class UserSignInTests
     {
         User user = CreateUser();
 
-        for (int i = 0; i < 2; i++)
-        {
-            user.RegisterFailedLogin(Now, 5, LockoutDuration);
-        }
+        user.RegisterFailedLogin(Now, 5, LockoutDuration);
+        user.RegisterFailedLogin(Now, 5, LockoutDuration);
 
         user.RegisterSuccessfulLogin();
 
