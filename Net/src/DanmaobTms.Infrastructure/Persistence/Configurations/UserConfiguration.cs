@@ -15,6 +15,9 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.Email).IsRequired().HasMaxLength(256);
         builder.Property(user => user.DisplayName).IsRequired().HasMaxLength(200);
         builder.Property(user => user.IsActive).IsRequired();
+        builder.Property(user => user.PasswordHash).HasMaxLength(256);
+        builder.Property(user => user.FailedLoginCount).IsRequired();
+        builder.Property(user => user.LockoutEndsAt);
         builder.HasAlternateKey(user => new { user.Id, user.CustomerAccountId });
         builder.HasOne<CustomerAccount>()
             .WithMany()
