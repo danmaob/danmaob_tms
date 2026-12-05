@@ -46,6 +46,28 @@ public sealed class ProblemDetailsCustomizationTests
         Assert.Equal("Existing title", context.ProblemDetails.Title);
     }
 
+    [Fact]
+    public void Apply_Unauthorized_SetsUnauthorizedCode()
+    {
+        ProblemDetailsContext context = CreateContext(StatusCodes.Status401Unauthorized);
+
+        ProblemDetailsCustomization.Apply(context);
+
+        Assert.Equal("unauthorized", (string?)context.ProblemDetails.Extensions["code"]);
+        Assert.Equal("Errors.Unauthorized", context.ProblemDetails.Title);
+    }
+
+    [Fact]
+    public void Apply_TooManyRequests_SetsTooManyRequestsCode()
+    {
+        ProblemDetailsContext context = CreateContext(StatusCodes.Status429TooManyRequests);
+
+        ProblemDetailsCustomization.Apply(context);
+
+        Assert.Equal("too_many_requests", (string?)context.ProblemDetails.Extensions["code"]);
+        Assert.Equal("Errors.TooManyRequests", context.ProblemDetails.Title);
+    }
+
     private static ProblemDetailsContext CreateContext(int statusCode)
     {
         ServiceCollection services = new ServiceCollection();
