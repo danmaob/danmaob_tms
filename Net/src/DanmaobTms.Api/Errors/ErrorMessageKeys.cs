@@ -9,4 +9,12 @@ public static class ErrorMessageKeys
     public const string Internal = "Errors.Internal";
 
     public const string TenantNotResolved = "Errors.TenantNotResolved";
+
+    public const string Unauthorized = "Errors.Unauthorized";
+
+    public const string TooManyRequests = "Errors.TooManyRequests";
+
+    public const string InvalidCredentials = "Errors.InvalidCredentials";
+
+    public const string CompanySelectionRequired = "Errors.CompanySelectionRequired";
 }

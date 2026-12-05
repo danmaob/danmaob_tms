@@ -39,6 +39,16 @@ public static class ProblemDetailsCustomization
             return ("method_not_allowed", ErrorMessageKeys.MethodNotAllowed);
         }
 
+        if (statusCode == StatusCodes.Status401Unauthorized)
+        {
+            return ("unauthorized", ErrorMessageKeys.Unauthorized);
+        }
+
+        if (statusCode == StatusCodes.Status429TooManyRequests)
+        {
+            return ("too_many_requests", ErrorMessageKeys.TooManyRequests);
+        }
+
         if (statusCode >= StatusCodes.Status500InternalServerError)
         {
             return ("internal_error", ErrorMessageKeys.Internal);
