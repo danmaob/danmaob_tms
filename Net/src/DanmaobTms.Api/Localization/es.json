@@ -1,8 +1,12 @@
 {
+  "Errors.CompanySelectionRequired": "Tu usuario tiene acceso a más de una empresa y la selección de empresa aún no está disponible",
   "Errors.Internal": "Error interno del servidor",
+  "Errors.InvalidCredentials": "Correo o contraseña incorrectos",
   "Errors.MethodNotAllowed": "Método no permitido",
   "Errors.NotFound": "Recurso no encontrado",
   "Errors.TenantNotResolved": "No se pudo determinar la empresa activa de la solicitud",
+  "Errors.TooManyRequests": "Demasiadas solicitudes. Intenta de nuevo en unos minutos",
+  "Errors.Unauthorized": "La sesión no es válida o expiró. Inicia sesión de nuevo",
   "Files.Empty": "El archivo está vacío",
   "Files.TooLarge": "El archivo excede el tamaño máximo permitido",
   "Files.TypeNotAllowed": "El tipo de archivo no está permitido"
