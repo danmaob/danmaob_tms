@@ -33,15 +33,17 @@ public sealed class SecurityEventTests
     }
 
     [Fact]
-    public void SecurityEventType_HasTheFiveEvents()
+    public void SecurityEventType_HasTheSevenEvents()
     {
         SecurityEventType[] values = Enum.GetValues<SecurityEventType>();
-        Assert.Equal(5, values.Length);
+        Assert.Equal(7, values.Length);
         Assert.Equal(1, (int)SecurityEventType.LoginSucceeded);
         Assert.Equal(2, (int)SecurityEventType.LoginFailed);
         Assert.Equal(3, (int)SecurityEventType.LockedOut);
         Assert.Equal(4, (int)SecurityEventType.RefreshTokenReused);
         Assert.Equal(5, (int)SecurityEventType.LoggedOut);
+        Assert.Equal(6, (int)SecurityEventType.PasswordResetRequested);
+        Assert.Equal(7, (int)SecurityEventType.PasswordReset);
     }
 
     [Fact]
