@@ -1,7 +1,11 @@
 {
+  "Email.PasswordResetBody": "Recibimos una solicitud para restablecer tu contraseña. Abre este enlace para elegir una nueva: {0}\n\nEl enlace vence en {1} minutos y solo se puede usar una vez. Si no la pediste, ignora este correo: tu contraseña no cambia.",
+  "Email.PasswordResetSubject": "Restablecer tu contraseña",
   "Errors.CompanySelectionRequired": "Tu usuario tiene acceso a más de una empresa y la selección de empresa aún no está disponible",
   "Errors.Internal": "Error interno del servidor",
   "Errors.InvalidCredentials": "Correo o contraseña incorrectos",
+  "Errors.InvalidPassword": "La contraseña debe tener entre 12 y 128 caracteres",
+  "Errors.InvalidResetToken": "El enlace no es válido o ya venció. Pide uno nuevo",
   "Errors.MethodNotAllowed": "Método no permitido",
   "Errors.NotFound": "Recurso no encontrado",
   "Errors.TenantNotResolved": "No se pudo determinar la empresa activa de la solicitud",
