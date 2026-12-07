@@ -69,6 +69,10 @@ builder.Services.AddOptions<LoginRateLimitOptions>().BindConfiguration(LoginRate
 builder.Services.AddSingleton<IValidateOptions<LoginRateLimitOptions>, LoginRateLimitOptionsValidator>();
 builder.Services.AddRateLimiter(options => options.RejectionStatusCode = StatusCodes.Status429TooManyRequests);
 builder.Services.AddOptions<RateLimiterOptions>().Configure<IOptions<LoginRateLimitOptions>>((options, loginRateLimit) => LoginRateLimit.Apply(options, loginRateLimit.Value));
+builder.Services.AddOptions<PasswordResetOptions>().BindConfiguration(PasswordResetOptions.SectionName).ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<PasswordResetOptions>, PasswordResetOptionsValidator>();
+builder.Services.AddSingleton<PasswordResetPolicy>(provider => PasswordResetPolicyFactory.Create(provider.GetRequiredService<IOptions<PasswordResetOptions>>().Value));
+builder.Services.AddScoped<IPasswordReset, PasswordReset>();
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();
