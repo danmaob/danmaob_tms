@@ -17,4 +17,8 @@ public static class ErrorMessageKeys
     public const string InvalidCredentials = "Errors.InvalidCredentials";
 
     public const string CompanySelectionRequired = "Errors.CompanySelectionRequired";
+
+    public const string InvalidResetToken = "Errors.InvalidResetToken";
+
+    public const string InvalidPassword = "Errors.InvalidPassword";
 }
