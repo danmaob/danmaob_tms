@@ -84,9 +84,16 @@ builder.Services.AddSingleton<IPlatformAdminPasswordHasher, PlatformAdminPasswor
 builder.Services.AddSingleton<IPlatformAccessTokenIssuer, JwtPlatformAccessTokenIssuer>();
 builder.Services.AddScoped<IPlatformSessionStatus, PlatformSessionStatus>();
 builder.Services.AddScoped<IPlatformSignIn, PlatformSignIn>();
+builder.Services.AddScoped<IPlatformAdminSetup, PlatformAdminSetup>();
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();
+
+if (PlatformAdminSetupCommand.IsRequested(args))
+{
+    Environment.ExitCode = await PlatformAdminSetupCommand.RunAsync(app.Services, Console.In, Console.Out);
+    return;
+}
 
 app.UseRequestLocalization();
 app.UseCors();
