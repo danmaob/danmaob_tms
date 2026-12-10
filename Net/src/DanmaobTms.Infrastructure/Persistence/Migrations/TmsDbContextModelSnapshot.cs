@@ -277,6 +277,32 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
                     b.ToTable("Roles", (string)null);
                 });
 
+            modelBuilder.Entity("DanmaobTms.Domain.Identity.RolePermission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Permission")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId", "Permission")
+                        .IsUnique();
+
+                    b.HasIndex("RoleId", "TenantId");
+
+                    b.ToTable("RolePermissions", (string)null);
+                });
+
             modelBuilder.Entity("DanmaobTms.Domain.Identity.SecurityEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -457,6 +483,16 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
                     b.HasOne("DanmaobTms.Domain.Identity.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DanmaobTms.Domain.Identity.RolePermission", b =>
+                {
+                    b.HasOne("DanmaobTms.Domain.Identity.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
