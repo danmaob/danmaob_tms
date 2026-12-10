@@ -20,16 +20,21 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
 1. **Contrato de error.**
    - Toda respuesta de error usa `ProblemDetails` (RFC 9457, `application/problem+json`) con `status`, `code`, `title` y `traceId`. Los errores de validación agregan `errors`, con los mensajes de cada campo.
    - `code` es el contrato público, estable y en inglés. `title` es el mensaje para la persona, ya traducido.
+   - Un error propio de un caso lleva su propio `code`, y su `title` sale de una clave `Errors.*` del diccionario. Un 403 o un 404 de empresa nunca revela si el recurso existe en otra empresa.
 
    | Situación | HTTP | `code` | Log |
    | --- | --- | --- | --- |
    | Datos inválidos o regla de negocio | 422 | `validation_failed` | Informativo |
+   | Un dato con regla propia no la cumple | 400 | código del caso: `invalid_password` e `invalid_reset_token` (US-02-2); `invalid_role_name` y `unknown_permission` (US-04-2) | Informativo |
+   | Correo o contraseña incorrectos (ADR-03 y ADR-04) | 401 | `invalid_credentials` | Advertencia |
    | Sin sesión o token inválido (ADR-03) | 401 | `unauthorized` | Advertencia |
    | Sin empresa activa resuelta (ADR-02) | 401 | `tenant_not_resolved` | Advertencia |
    | Sin permiso para la acción | 403 | `forbidden` | Advertencia |
    | Escritura en datos de otra empresa | 403 | `cross_tenant_write` | Advertencia (evento de seguridad) |
-   | Ruta inexistente | 404 | `not_found` | — |
+   | Ruta inexistente o recurso que no existe en la empresa activa | 404 | `not_found` | — |
    | Método no permitido | 405 | `method_not_allowed` | — |
+   | La acción choca con el estado actual | 409 | código del caso: `company_selection_required` (ADR-03); `role_name_taken`, `role_in_use` y `system_role` (US-04-2) | Informativo |
+   | Demasiadas solicitudes al iniciar sesión | 429 | `too_many_requests` | Advertencia |
    | Error no controlado | 500 | `internal_error` | Error, con la excepción completa |
 
 2. **Seguridad de los errores.**
@@ -85,3 +90,4 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
 | --- | --- |
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (TS-01-3), a partir del ADR-08 de DANMAOB_ERP, con el localizador JSON en el elemento nuevo TS-01-11 y los códigos `unauthorized` y `forbidden` |
 | 30 nov 2026 | TS-01-11: el localizador JSON sustituye el registro estándar en lugar de usar `Replace`; se documentan `UseRequestLocalization` y las clases `*MessageKeys` |
+| 10 dic 2026 | US-04-2: se registran los códigos propios ya en uso (400, 401, 409 y 429) y los de la administración de roles. El 403 `forbidden` se construye con la autorización por permiso. La validación general con 422 `validation_failed` sigue pendiente: los errores de un dato concreto usan 400 con su propio código |

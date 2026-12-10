@@ -29,7 +29,14 @@ El precedente de DANMAOB_TISAX no aplica: allá el usuario pertenece a una sola 
 4. **El RFC de una empresa es único entre las empresas activas de la plataforma:** un RFC no puede estar en dos cuentas.
 5. **Cada solicitud opera en exactamente una empresa activa.** Solo se autoriza si están activos el usuario, su acceso a esa empresa, la empresa y la cuenta. Cómo viaja la empresa activa lo decide el ADR-03.
 6. **Permisos.** Un usuario puede tener varios roles en una empresa; sus permisos son la unión de todos. La autorización la hace siempre el backend.
-7. **Rol inicial.** Al crear una empresa se crea el rol "Administrador de la empresa", con todos los permisos de empresa y sin poder borrarse, para que el primer administrador no quede sin permisos.
+   - El catálogo de permisos vive en el código (`DanmaobTms.Domain.Authorization.Permissions`): un código fijo `Modulo.Accion` por acción, en inglés y estable, para todos los módulos del release 1. Ver, capturar, timbrar y cancelar un CFDI son permisos distintos.
+   - Cada rol guarda sus permisos como renglones de `RolePermission`, de la empresa del rol.
+   - Cada endpoint de empresa declara el permiso que exige. Sin ese permiso, la API responde 403 `forbidden` (ADR-06).
+7. **Roles iniciales.** Al crear una empresa se crean:
+   - el rol del sistema "Administrador", para que el primer administrador no quede sin permisos. Tiene siempre todos los permisos, también los que el catálogo agregue después, por lo que no guarda una lista. No se puede editar ni borrar;
+   - seis roles editables, a partir de las plantillas de `DanmaobTms.Domain.Authorization.RoleTemplates`: Tráfico, Monitorista, Facturación, Cobranza, Liquidaciones y Consulta. Por omisión, los permisos sensibles (decisión 58) y los de administración de la empresa solo están en el Administrador. La excepción es la plantilla de Facturación, que puede cancelar CFDI (decisión de Luis del 9 dic 2026).
+
+   Un rol con usuarios asignados no se puede borrar.
 8. **Alcance de la primera entrega:**
    - La administración de la empresa da de alta usuarios de su propia cuenta, con un acceso a esa empresa y sus roles.
    - La administración mínima de plataforma da de alta la cuenta, la empresa y el primer administrador. La identidad del Super Admin es aparte (ADR-04).
@@ -66,3 +73,4 @@ El precedente de DANMAOB_TISAX no aplica: allá el usuario pertenece a una sola 
 | Fecha | Cambio |
 | --- | --- |
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (SP-02-1), con correo único en la plataforma, RFC único entre empresas activas y rol inicial "Administrador de la empresa" |
+| 10 dic 2026 | US-04-2: el rol inicial se llama "Administrador", tiene siempre todos los permisos sin guardar lista y no se edita ni se borra; se agregan el catálogo de permisos en código, las seis plantillas iniciales y la regla de no borrar un rol con usuarios asignados |
