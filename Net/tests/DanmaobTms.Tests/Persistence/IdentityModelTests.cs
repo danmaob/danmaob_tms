@@ -36,6 +36,7 @@ public sealed class IdentityModelTests
     [InlineData(typeof(TenantMembership), "TenantMemberships")]
     [InlineData(typeof(Role), "Roles")]
     [InlineData(typeof(MembershipRole), "MembershipRoles")]
+    [InlineData(typeof(RolePermission), "RolePermissions")]
     public void Model_IdentityEntity_MapsToItsTable(Type entityClrType, string tableName)
     {
         IEntityType entityType = FindEntityType(entityClrType);
@@ -88,6 +89,7 @@ public sealed class IdentityModelTests
     [InlineData(typeof(MembershipRole), typeof(Role), "RoleId,TenantId", "Id,TenantId")]
     [InlineData(typeof(RefreshToken), typeof(User), "UserId", "Id")]
     [InlineData(typeof(RefreshToken), typeof(Tenant), "TenantId", "Id")]
+    [InlineData(typeof(RolePermission), typeof(Role), "RoleId,TenantId", "Id,TenantId")]
     public void Model_Relationship_PointsToItsPrincipal(Type dependentClrType, Type principalClrType, string foreignKeyNames, string principalKeyNames)
     {
         IEntityType entityType = FindEntityType(dependentClrType);
@@ -98,11 +100,22 @@ public sealed class IdentityModelTests
     [InlineData(typeof(TenantMembership), "TenantId,UserId")]
     [InlineData(typeof(Role), "TenantId,Name")]
     [InlineData(typeof(MembershipRole), "MembershipId,RoleId")]
+    [InlineData(typeof(RolePermission), "RoleId,Permission")]
     public void Model_CompositeUniqueIndex_Exists(Type entityClrType, string propertyNames)
     {
         IEntityType entityType = FindEntityType(entityClrType);
         IIndex index = entityType.GetIndexes().Single(candidate => JoinNames(candidate.Properties) == propertyNames);
         Assert.True(index.IsUnique);
+    }
+
+    [Fact]
+    public void Model_RolePermissionCode_IsRequiredWithItsMaxLength()
+    {
+        IEntityType entityType = FindEntityType(typeof(RolePermission));
+        IProperty? property = entityType.FindProperty(nameof(RolePermission.Permission));
+        Assert.NotNull(property);
+        Assert.False(property.IsNullable);
+        Assert.Equal(RolePermission.PermissionMaxLength, property.GetMaxLength());
     }
 
 }
