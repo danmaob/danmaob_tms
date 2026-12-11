@@ -33,4 +33,12 @@ public static class ErrorMessageKeys
     public const string SystemRole = "Errors.SystemRole";
 
     public const string RoleInUse = "Errors.RoleInUse";
+
+    public const string InvalidLegalName = "Errors.InvalidLegalName";
+
+    public const string InvalidTaxRegime = "Errors.InvalidTaxRegime";
+
+    public const string InvalidPostalCode = "Errors.InvalidPostalCode";
+
+    public const string InvalidTimeZone = "Errors.InvalidTimeZone";
 }
