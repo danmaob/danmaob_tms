@@ -343,6 +343,10 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("CustomerAccountId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("FiscalPostalCode")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -355,6 +359,17 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(13)
                         .HasColumnType("nvarchar(13)");
+
+                    b.Property<string>("TaxRegime")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasDefaultValue("America/Mexico_City");
 
                     b.HasKey("Id");
 
