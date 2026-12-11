@@ -23,4 +23,14 @@ public static class ErrorMessageKeys
     public const string InvalidResetToken = "Errors.InvalidResetToken";
 
     public const string InvalidPassword = "Errors.InvalidPassword";
+
+    public const string InvalidRoleName = "Errors.InvalidRoleName";
+
+    public const string UnknownPermission = "Errors.UnknownPermission";
+
+    public const string RoleNameTaken = "Errors.RoleNameTaken";
+
+    public const string SystemRole = "Errors.SystemRole";
+
+    public const string RoleInUse = "Errors.RoleInUse";
 }
