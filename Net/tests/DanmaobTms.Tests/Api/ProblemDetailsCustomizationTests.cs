@@ -58,6 +58,17 @@ public sealed class ProblemDetailsCustomizationTests
     }
 
     [Fact]
+    public void Apply_Forbidden_SetsForbiddenCode()
+    {
+        ProblemDetailsContext context = CreateContext(StatusCodes.Status403Forbidden);
+
+        ProblemDetailsCustomization.Apply(context);
+
+        Assert.Equal("forbidden", (string?)context.ProblemDetails.Extensions["code"]);
+        Assert.Equal("Errors.Forbidden", context.ProblemDetails.Title);
+    }
+
+    [Fact]
     public void Apply_TooManyRequests_SetsTooManyRequestsCode()
     {
         ProblemDetailsContext context = CreateContext(StatusCodes.Status429TooManyRequests);
