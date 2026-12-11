@@ -25,7 +25,7 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
    | Situación | HTTP | `code` | Log |
    | --- | --- | --- | --- |
    | Datos inválidos o regla de negocio | 422 | `validation_failed` | Informativo |
-   | Un dato con regla propia no la cumple | 400 | código del caso: `invalid_password` e `invalid_reset_token` (US-02-2); `invalid_role_name` y `unknown_permission` (US-04-2) | Informativo |
+   | Un dato con regla propia no la cumple | 400 | código del caso: `invalid_password` e `invalid_reset_token` (US-02-2); `invalid_role_name` y `unknown_permission` (US-04-2); `invalid_legal_name`, `invalid_tax_regime`, `invalid_postal_code` e `invalid_time_zone` (US-04-1) | Informativo |
    | Correo o contraseña incorrectos (ADR-03 y ADR-04) | 401 | `invalid_credentials` | Advertencia |
    | Sin sesión o token inválido (ADR-03) | 401 | `unauthorized` | Advertencia |
    | Sin empresa activa resuelta (ADR-02) | 401 | `tenant_not_resolved` | Advertencia |
@@ -91,3 +91,4 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (TS-01-3), a partir del ADR-08 de DANMAOB_ERP, con el localizador JSON en el elemento nuevo TS-01-11 y los códigos `unauthorized` y `forbidden` |
 | 30 nov 2026 | TS-01-11: el localizador JSON sustituye el registro estándar en lugar de usar `Replace`; se documentan `UseRequestLocalization` y las clases `*MessageKeys` |
 | 10 dic 2026 | US-04-2: se registran los códigos propios ya en uso (400, 401, 409 y 429) y los de la administración de roles. El 403 `forbidden` se construye con la autorización por permiso. La validación general con 422 `validation_failed` sigue pendiente: los errores de un dato concreto usan 400 con su propio código |
+| 11 dic 2026 | US-04-1: se registran los códigos 400 de los datos de la empresa (razón social, régimen fiscal, código postal fiscal y zona horaria) |
