@@ -12,6 +12,8 @@ public static class ErrorMessageKeys
 
     public const string Unauthorized = "Errors.Unauthorized";
 
+    public const string Forbidden = "Errors.Forbidden";
+
     public const string TooManyRequests = "Errors.TooManyRequests";
 
     public const string InvalidCredentials = "Errors.InvalidCredentials";

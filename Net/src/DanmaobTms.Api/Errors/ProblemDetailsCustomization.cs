@@ -44,6 +44,11 @@ public static class ProblemDetailsCustomization
             return ("unauthorized", ErrorMessageKeys.Unauthorized);
         }
 
+        if (statusCode == StatusCodes.Status403Forbidden)
+        {
+            return ("forbidden", ErrorMessageKeys.Forbidden);
+        }
+
         if (statusCode == StatusCodes.Status429TooManyRequests)
         {
             return ("too_many_requests", ErrorMessageKeys.TooManyRequests);
