@@ -82,7 +82,12 @@ public sealed class AuditInterceptor : SaveChangesInterceptor
 
             if (entry.State == EntityState.Modified)
             {
-                List<PropertyEntry> modifiedProperties = entry.Properties.Where(property => property.IsModified).ToList();
+                List<PropertyEntry> modifiedProperties = entry.Properties.Where(property => property.IsModified && IsAudited(property)).ToList();
+                if (modifiedProperties.Count is 0)
+                {
+                    continue;
+                }
+
                 oldValues = Serialize(modifiedProperties, true);
                 newValues = Serialize(modifiedProperties, false);
             }
@@ -107,6 +112,11 @@ public sealed class AuditInterceptor : SaveChangesInterceptor
 
         foreach (PropertyEntry property in properties)
         {
+            if (IsAudited(property) == false)
+            {
+                continue;
+            }
+
             object? value = property.CurrentValue;
 
             if (useOriginalValues)
@@ -123,6 +133,11 @@ public sealed class AuditInterceptor : SaveChangesInterceptor
         }
 
         return JsonSerializer.Serialize(values);
+    }
+
+    private static bool IsAudited(PropertyEntry property)
+    {
+        return property.Metadata.PropertyInfo?.GetCustomAttribute<NotAuditedAttribute>() is null;
     }
 
     private static Guid? FindCustomerAccountId(EntityEntry entry)
