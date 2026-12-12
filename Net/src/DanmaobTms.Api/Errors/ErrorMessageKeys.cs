@@ -41,4 +41,16 @@ public static class ErrorMessageKeys
     public const string InvalidPostalCode = "Errors.InvalidPostalCode";
 
     public const string InvalidTimeZone = "Errors.InvalidTimeZone";
+
+    public const string InvalidBranchName = "Errors.InvalidBranchName";
+
+    public const string InvalidAddress = "Errors.InvalidAddress";
+
+    public const string InvalidSeries = "Errors.InvalidSeries";
+
+    public const string BranchNameTaken = "Errors.BranchNameTaken";
+
+    public const string SeriesTaken = "Errors.SeriesTaken";
+
+    public const string MainBranch = "Errors.MainBranch";
 }
