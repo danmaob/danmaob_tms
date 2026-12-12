@@ -31,6 +31,7 @@ public class DocumentSeries : TenantOwnedEntity, IAudited
     public Guid BranchId { get; private set; }
     public DocumentType DocumentType { get; private set; }
     public string Series { get; private set; }
+    [NotAudited]
     public long NextFolio { get; private set; }
 
     public void ChangeSeries(string series)
