@@ -53,4 +53,14 @@ public static class ErrorMessageKeys
     public const string SeriesTaken = "Errors.SeriesTaken";
 
     public const string MainBranch = "Errors.MainBranch";
+
+    public const string InvalidRfc = "Errors.InvalidRfc";
+
+    public const string InvalidEmail = "Errors.InvalidEmail";
+
+    public const string InvalidAdministratorName = "Errors.InvalidAdministratorName";
+
+    public const string RfcTaken = "Errors.RfcTaken";
+
+    public const string EmailTaken = "Errors.EmailTaken";
 }
