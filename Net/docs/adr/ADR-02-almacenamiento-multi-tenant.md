@@ -37,6 +37,8 @@ El ADR-01 define qué tipos son de una empresa y cuáles no.
    - las operaciones de la administración de plataforma (ADR-04).
 
    Solo esos métodos usan `IgnoreQueryFilters()`. En cualquier otro lugar está prohibido.
+
+   **Empresa activa explícita en el alta de plataforma (US-03-2).** El alta de una empresa escribe los datos de la empresa que acaba de crear (accesos, roles, permisos, Matriz y series) sin que haya una empresa activa en la solicitud. Para ese único guardado, el servicio del alta crea su propio `TmsDbContext` con `ExplicitCurrentTenant`, que fija como activa la empresa nueva, y con `SystemCurrentUser`. La barrera de escritura no cambia: rechaza cualquier entidad de otra empresa. Ningún otro servicio usa `ExplicitCurrentTenant`.
 6. **Tablas sin `TenantId`:** `CustomerAccount`, `Tenant`, `User`, las tablas de plataforma y el catálogo de permisos. Su acceso lo controla la aplicación, acotado a la cuenta.
 7. **Esquema `sat`:** queda fuera del `DbContext` del TMS, del filtro de tenant y de cualquier política de Row-Level Security. Lo aplica `ISatSchemaMigrator` en el despliegue.
 8. **Row-Level Security se pospone.** Mientras una base tenga una sola Cuenta Cliente, el filtro y el interceptor bastan. Se construye antes de que una base tenga empresas de más de una Cuenta Cliente, es decir, al abrir la oferta SaaS.
@@ -69,3 +71,4 @@ El ADR-01 define qué tipos son de una empresa y cuáles no.
 | --- | --- |
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (SP-02-2), con Row-Level Security pospuesta hasta que una base tenga más de una Cuenta Cliente, tablas en `dbo` y `Guid.NewGuid()` en el constructor |
 | 2 dic 2026 | Punto 2: la prueba de aislamiento entre dos empresas llegó con TS-02-3, no con TS-02-2 |
+| 12 dic 2026 | Punto 5: el alta de una empresa desde la plataforma fija de forma explícita la empresa nueva como activa, solo para su guardado (US-03-2) |

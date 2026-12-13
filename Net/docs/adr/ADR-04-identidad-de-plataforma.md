@@ -60,3 +60,4 @@ El ADR-03 define los tokens de los usuarios de empresa.
 | Fecha | Cambio |
 | --- | --- |
 | 30 nov 2026 | Propuesta inicial y aprobación de Luis (SP-03-1), con el segundo factor pospuesto hasta antes de la oferta SaaS, token de 30 minutos sin refresh y primer Super Admin creado en un paso de Luis |
+| 12 dic 2026 | US-03-2: los permisos `Platform.Tenants.Manage` (alta de empresa) y `Platform.Audit.Read` (auditoría de plataforma) se revisan con el atributo `RequirePlatformPermission`, que solo acepta el token de plataforma. La auditoría de plataforma vive en la tabla `PlatformAuditEntries`, con su consulta en `GET /api/v1/platform/audit` (las 500 más recientes) y su exportación en `GET /api/v1/platform/audit/csv`. Los inicios de sesión y los bloqueos siguen en `PlatformSecurityEvents`. Los registros de auditoría de la empresa que crea el alta quedan como del sistema; el Super Admin que la hizo queda en la auditoría de plataforma |

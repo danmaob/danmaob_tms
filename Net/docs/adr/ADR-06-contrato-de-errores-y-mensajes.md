@@ -25,7 +25,7 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
    | Situación | HTTP | `code` | Log |
    | --- | --- | --- | --- |
    | Datos inválidos o regla de negocio | 422 | `validation_failed` | Informativo |
-   | Un dato con regla propia no la cumple | 400 | código del caso: `invalid_password` e `invalid_reset_token` (US-02-2); `invalid_role_name` y `unknown_permission` (US-04-2); `invalid_legal_name`, `invalid_tax_regime`, `invalid_postal_code` e `invalid_time_zone` (US-04-1); `invalid_branch_name`, `invalid_address` e `invalid_series` (US-04-5), que también usa `invalid_postal_code` para el código postal de expedición | Informativo |
+   | Un dato con regla propia no la cumple | 400 | código del caso: `invalid_password` e `invalid_reset_token` (US-02-2); `invalid_role_name` y `unknown_permission` (US-04-2); `invalid_legal_name`, `invalid_tax_regime`, `invalid_postal_code` e `invalid_time_zone` (US-04-1); `invalid_branch_name`, `invalid_address` e `invalid_series` (US-04-5), que también usa `invalid_postal_code` para el código postal de expedición; `invalid_rfc`, `invalid_email` e `invalid_administrator_name` (US-03-2), que también usa `invalid_legal_name`, `invalid_postal_code` e `invalid_series` | Informativo |
    | Correo o contraseña incorrectos (ADR-03 y ADR-04) | 401 | `invalid_credentials` | Advertencia |
    | Sin sesión o token inválido (ADR-03) | 401 | `unauthorized` | Advertencia |
    | Sin empresa activa resuelta (ADR-02) | 401 | `tenant_not_resolved` | Advertencia |
@@ -33,7 +33,7 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
    | Escritura en datos de otra empresa | 403 | `cross_tenant_write` | Advertencia (evento de seguridad) |
    | Ruta inexistente o recurso que no existe en la empresa activa | 404 | `not_found` | — |
    | Método no permitido | 405 | `method_not_allowed` | — |
-   | La acción choca con el estado actual | 409 | código del caso: `company_selection_required` (ADR-03); `role_name_taken`, `role_in_use` y `system_role` (US-04-2); `branch_name_taken`, `series_taken` y `main_branch` (US-04-5) | Informativo |
+   | La acción choca con el estado actual | 409 | código del caso: `company_selection_required` (ADR-03); `role_name_taken`, `role_in_use` y `system_role` (US-04-2); `branch_name_taken`, `series_taken` y `main_branch` (US-04-5); `rfc_taken` y `email_taken` (US-03-2) | Informativo |
    | Demasiadas solicitudes al iniciar sesión | 429 | `too_many_requests` | Advertencia |
    | Error no controlado | 500 | `internal_error` | Error, con la excepción completa |
 
@@ -93,3 +93,4 @@ DANMAOB_ERP ya resolvió esto en su ADR-08, y el TMS reutiliza sus convenciones 
 | 10 dic 2026 | US-04-2: se registran los códigos propios ya en uso (400, 401, 409 y 429) y los de la administración de roles. El 403 `forbidden` se construye con la autorización por permiso. La validación general con 422 `validation_failed` sigue pendiente: los errores de un dato concreto usan 400 con su propio código |
 | 11 dic 2026 | US-04-1: se registran los códigos 400 de los datos de la empresa (razón social, régimen fiscal, código postal fiscal y zona horaria) |
 | 12 dic 2026 | US-04-5: se registran los códigos de las sucursales: 400 por nombre, domicilio o serie inválidos, y 409 por nombre ocupado, serie ocupada o baja de la Matriz. El código postal de expedición usa `invalid_postal_code`, cuyo mensaje deja de decir «fiscal» |
+| 12 dic 2026 | US-03-2: se registran los códigos del alta de una empresa desde la plataforma: 400 por RFC, correo o nombre del administrador inválidos, y 409 por RFC de una empresa activa o correo ya registrados |
