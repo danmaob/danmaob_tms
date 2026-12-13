@@ -100,6 +100,9 @@ builder.Services.AddSingleton<IPlatformAccessTokenIssuer, JwtPlatformAccessToken
 builder.Services.AddScoped<IPlatformSessionStatus, PlatformSessionStatus>();
 builder.Services.AddScoped<IPlatformSignIn, PlatformSignIn>();
 builder.Services.AddScoped<IPlatformAdminSetup, PlatformAdminSetup>();
+builder.Services.AddScoped<ICompanyOnboarding, CompanyOnboarding>();
+builder.Services.AddScoped<IPlatformAuditLog, PlatformAuditLog>();
+builder.Services.AddSingleton<IAuthorizationHandler, PlatformPermissionAuthorizationHandler>();
 builder.Services.AddControllers();
 
 WebApplication app = builder.Build();
