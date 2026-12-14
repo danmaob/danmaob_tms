@@ -12,7 +12,7 @@ namespace DanmaobTms.Infrastructure.Persistence;
 
 public sealed class TenantWriteInterceptor : SaveChangesInterceptor
 {
-    public const string ForeignTenantMessage = "A company entity can only be saved by its own company.";
+    public const string ForeignTenantMessage = ForeignTenantWriteException.DefaultMessage;
 
     private readonly ICurrentTenant _currentTenant;
 
@@ -54,7 +54,7 @@ public sealed class TenantWriteInterceptor : SaveChangesInterceptor
 
         if (changedEntities.Any(entity => entity.TenantId != activeTenantId))
         {
-            throw new InvalidOperationException(ForeignTenantMessage);
+            throw new ForeignTenantWriteException();
         }
     }
 }

@@ -36,7 +36,7 @@ public sealed class TenantWriteInterceptorTests
         contextA.Set<WrittenRecord>().Add(new WrittenRecord(TenantA));
         contextA.Set<WrittenRecord>().Add(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+        ForeignTenantWriteException exception = Assert.Throws<ForeignTenantWriteException>(
             () => contextA.SaveChanges()
         );
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
@@ -55,7 +55,7 @@ public sealed class TenantWriteInterceptorTests
         using WriteTmsDbContext context = CreateContext(options, new FixedCurrentTenant(TenantA));
         context.Set<WrittenRecord>().Update(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
+        ForeignTenantWriteException exception = Assert.Throws<ForeignTenantWriteException>(() => context.SaveChanges());
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
     }
 
@@ -66,7 +66,7 @@ public sealed class TenantWriteInterceptorTests
         using WriteTmsDbContext context = CreateContext(options, new FixedCurrentTenant(TenantA));
         context.Set<WrittenRecord>().Remove(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
+        ForeignTenantWriteException exception = Assert.Throws<ForeignTenantWriteException>(() => context.SaveChanges());
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
     }
 
@@ -77,7 +77,7 @@ public sealed class TenantWriteInterceptorTests
         using WriteTmsDbContext context = CreateContext(options, new FixedCurrentTenant(TenantA));
         context.Set<WrittenRecord>().Add(new WrittenRecord(TenantB));
 
-        InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync());
+        ForeignTenantWriteException exception = await Assert.ThrowsAsync<ForeignTenantWriteException>(() => context.SaveChangesAsync());
         Assert.Equal(TenantWriteInterceptor.ForeignTenantMessage, exception.Message);
     }
 
