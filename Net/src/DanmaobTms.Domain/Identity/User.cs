@@ -61,6 +61,16 @@ public class User : Entity, IAudited
         IsActive = false;
     }
 
+    public void Rename(string displayName)
+    {
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            throw new ArgumentException("A user requires a display name.", nameof(displayName));
+        }
+
+        DisplayName = displayName.Trim();
+    }
+
     public void SetPasswordHash(string passwordHash)
     {
         if (string.IsNullOrWhiteSpace(passwordHash))

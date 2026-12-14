@@ -29,4 +29,9 @@ public class TenantMembership : TenantOwnedEntity, IAudited
     {
         IsActive = false;
     }
+
+    public void Activate()
+    {
+        IsActive = true;
+    }
 }
