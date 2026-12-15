@@ -63,4 +63,14 @@ public static class ErrorMessageKeys
     public const string RfcTaken = "Errors.RfcTaken";
 
     public const string EmailTaken = "Errors.EmailTaken";
+
+    public const string InvalidUserName = "Errors.InvalidUserName";
+
+    public const string UnknownRole = "Errors.UnknownRole";
+
+    public const string SelfDeactivation = "Errors.SelfDeactivation";
+
+    public const string LastAdministrator = "Errors.LastAdministrator";
+
+    public const string CrossTenantWrite = "Errors.CrossTenantWrite";
 }
