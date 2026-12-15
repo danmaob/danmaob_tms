@@ -73,4 +73,10 @@ public static class ErrorMessageKeys
     public const string LastAdministrator = "Errors.LastAdministrator";
 
     public const string CrossTenantWrite = "Errors.CrossTenantWrite";
+
+    public const string InvalidAuditFilter = "Errors.InvalidAuditFilter";
+
+    public const string InvalidDateRange = "Errors.InvalidDateRange";
+
+    public const string InvalidPage = "Errors.InvalidPage";
 }
