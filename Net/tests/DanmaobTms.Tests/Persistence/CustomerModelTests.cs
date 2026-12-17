@@ -65,7 +65,7 @@ public sealed class CustomerModelTests
         IEntityType entityType = FindEntityType(typeof(Customer));
         IIndex index = entityType.GetIndexes().Single(candidate => JoinNames(candidate.Properties) == "TenantId,Rfc");
         Assert.True(index.IsUnique);
-        Assert.Equal("[IsActive] = 1 AND [Rfc] NOT IN ('XEXX010101000', 'XAXX010101000')", index.GetFilter());
+        Assert.Equal("[IsActive] = 1 AND [Rfc] <> 'XEXX010101000' AND [Rfc] <> 'XAXX010101000'", index.GetFilter());
     }
 
     [Fact]

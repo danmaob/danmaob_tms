@@ -8,7 +8,7 @@ namespace DanmaobTms.Infrastructure.Persistence.Configurations;
 
 public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 {
-    public const string ActiveSpecificRfcFilter = "[IsActive] = 1 AND [Rfc] NOT IN ('XEXX010101000', 'XAXX010101000')";
+    public const string ActiveSpecificRfcFilter = "[IsActive] = 1 AND [Rfc] <> 'XEXX010101000' AND [Rfc] <> 'XAXX010101000'";
 
     public void Configure(EntityTypeBuilder<Customer> builder)
     {
