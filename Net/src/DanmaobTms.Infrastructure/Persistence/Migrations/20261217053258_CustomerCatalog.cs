@@ -135,7 +135,7 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
                 table: "Customers",
                 columns: new[] { "TenantId", "Rfc" },
                 unique: true,
-                filter: "[IsActive] = 1 AND [Rfc] NOT IN ('XEXX010101000', 'XAXX010101000')");
+                filter: "[IsActive] = 1 AND [Rfc] <> 'XEXX010101000' AND [Rfc] <> 'XAXX010101000'");
         }
 
         /// <inheritdoc />

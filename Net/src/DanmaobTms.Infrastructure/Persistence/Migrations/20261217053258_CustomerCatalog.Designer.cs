@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DanmaobTms.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(TmsDbContext))]
-    [Migration("20261216174443_CustomerCatalog")]
+    [Migration("20261217053258_CustomerCatalog")]
     partial class CustomerCatalog
     {
         /// <inheritdoc />
@@ -279,7 +279,7 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "Rfc")
                         .IsUnique()
-                        .HasFilter("[IsActive] = 1 AND [Rfc] NOT IN ('XEXX010101000', 'XAXX010101000')");
+                        .HasFilter("[IsActive] = 1 AND [Rfc] <> 'XEXX010101000' AND [Rfc] <> 'XAXX010101000'");
 
                     b.ToTable("Customers", (string)null);
                 });

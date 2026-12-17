@@ -276,7 +276,7 @@ namespace DanmaobTms.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "Rfc")
                         .IsUnique()
-                        .HasFilter("[IsActive] = 1 AND [Rfc] NOT IN ('XEXX010101000', 'XAXX010101000')");
+                        .HasFilter("[IsActive] = 1 AND [Rfc] <> 'XEXX010101000' AND [Rfc] <> 'XAXX010101000'");
 
                     b.ToTable("Customers", (string)null);
                 });
