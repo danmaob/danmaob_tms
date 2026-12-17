@@ -79,4 +79,20 @@ public static class ErrorMessageKeys
     public const string InvalidDateRange = "Errors.InvalidDateRange";
 
     public const string InvalidPage = "Errors.InvalidPage";
+
+    public const string InvalidCfdiUse = "Errors.InvalidCfdiUse";
+
+    public const string InvalidForeignData = "Errors.InvalidForeignData";
+
+    public const string InvalidCreditDays = "Errors.InvalidCreditDays";
+
+    public const string CustomerRfcTaken = "Errors.CustomerRfcTaken";
+
+    public const string InvalidContactName = "Errors.InvalidContactName";
+
+    public const string InvalidPhone = "Errors.InvalidPhone";
+
+    public const string InvalidAddressName = "Errors.InvalidAddressName";
+
+    public const string InvalidCustomerFilter = "Errors.InvalidCustomerFilter";
 }
