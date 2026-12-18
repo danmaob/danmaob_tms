@@ -95,4 +95,22 @@ public static class ErrorMessageKeys
     public const string InvalidAddressName = "Errors.InvalidAddressName";
 
     public const string InvalidCustomerFilter = "Errors.InvalidCustomerFilter";
+
+    public const string InvalidRouteName = "Errors.InvalidRouteName";
+
+    public const string InvalidRoutePlace = "Errors.InvalidRoutePlace";
+
+    public const string InvalidRouteDistance = "Errors.InvalidRouteDistance";
+
+    public const string InvalidRouteTravelTime = "Errors.InvalidRouteTravelTime";
+
+    public const string InvalidRouteStop = "Errors.InvalidRouteStop";
+
+    public const string TooManyRouteStops = "Errors.TooManyRouteStops";
+
+    public const string RouteNameTaken = "Errors.RouteNameTaken";
+
+    public const string InvalidMaxStops = "Errors.InvalidMaxStops";
+
+    public const string InvalidRouteFilter = "Errors.InvalidRouteFilter";
 }
