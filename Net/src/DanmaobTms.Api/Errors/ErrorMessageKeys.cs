@@ -113,4 +113,38 @@ public static class ErrorMessageKeys
     public const string InvalidMaxStops = "Errors.InvalidMaxStops";
 
     public const string InvalidRouteFilter = "Errors.InvalidRouteFilter";
+
+    public const string InvalidEconomicNumber = "Errors.InvalidEconomicNumber";
+
+    public const string InvalidUnitDescription = "Errors.InvalidUnitDescription";
+
+    public const string InvalidPermitType = "Errors.InvalidPermitType";
+
+    public const string InvalidPermitNumber = "Errors.InvalidPermitNumber";
+
+    public const string InvalidVehicleConfiguration = "Errors.InvalidVehicleConfiguration";
+
+    public const string InvalidVehicleWeight = "Errors.InvalidVehicleWeight";
+
+    public const string InvalidPlate = "Errors.InvalidPlate";
+
+    public const string InvalidModelYear = "Errors.InvalidModelYear";
+
+    public const string InvalidLiabilityInsurance = "Errors.InvalidLiabilityInsurance";
+
+    public const string InvalidEnvironmentalInsurance = "Errors.InvalidEnvironmentalInsurance";
+
+    public const string InvalidLessor = "Errors.InvalidLessor";
+
+    public const string EconomicNumberTaken = "Errors.EconomicNumberTaken";
+
+    public const string InvalidDocumentType = "Errors.InvalidDocumentType";
+
+    public const string InvalidDocumentNumber = "Errors.InvalidDocumentNumber";
+
+    public const string InvalidDocumentIssuer = "Errors.InvalidDocumentIssuer";
+
+    public const string InvalidDocumentDates = "Errors.InvalidDocumentDates";
+
+    public const string InvalidUnitFilter = "Errors.InvalidUnitFilter";
 }
